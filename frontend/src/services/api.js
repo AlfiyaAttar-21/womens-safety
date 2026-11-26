@@ -1,24 +1,27 @@
-
-import axios from 'axios'
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: '/api',
-  headers: {
-    'Content-Type': 'application/json'
+  baseURL: "/api",
+});
+
+// Attach the JWT to every request
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token"); // change to your real key name
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-})
+  return config;
+});
 
-api.interceptors.request.use(
-  (config) => {
-    const token = sessionStorage.getItem('safeherAccessToken')
+export default api;
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
+/*
+  USAGE (in your contacts page):
 
-    return config
-  },
-  (error) => Promise.reject(error)
-)
+  import api from "../api";
 
-export default api
+  const res = await api.get("/contacts");
+  await api.post("/contacts", { name, phoneNumber });
+
+  Use `api` for every backend call, not plain `axios`.
+*/

@@ -1,4 +1,3 @@
-
 package com.WomensSafety.womens_safety.security;
 
 import java.util.List;
@@ -93,6 +92,7 @@ public class SecurityConfig {
                     "/index.html",
                     "/assets/**",
                     "/favicon.ico",
+                    "/favicon.svg",
                     "/vite.svg"
                 ).permitAll()
 
@@ -122,7 +122,6 @@ public class SecurityConfig {
                     "/api/users/verify-otp",
                     "/api/users/resend-otp",
                     "/api/users/login",
-                    "/api/users/refresh",
                     "/api/users/forgot-password",
                     "/api/users/reset-password"
                 ).permitAll()

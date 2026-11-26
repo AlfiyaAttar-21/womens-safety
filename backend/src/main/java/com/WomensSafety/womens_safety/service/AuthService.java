@@ -8,9 +8,6 @@ import com.WomensSafety.womens_safety.exception.ApiException;
 import com.WomensSafety.womens_safety.repository.UserRepository;
 import com.WomensSafety.womens_safety.security.JwtService;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -96,7 +93,7 @@ public class AuthService {
 
         userRepository.saveAndFlush(user);
 
-        // Send registration OTP through SMS
+        // Send registration OTP
         otpService.sendOtp(user.getPhoneNumber());
     }
 
@@ -116,13 +113,12 @@ public class AuthService {
             );
         }
 
-        // Resend OTP through SMS
         otpService.sendOtp(phoneNumber);
     }
 
-    // Verify Registration OTP
+    // Verify Registration OTP and automatically log in
     @Transactional(noRollbackFor = ApiException.class)
-    public void verifyOtp(VerifyOtpRequest req) {
+    public AuthResponse verifyOtp(VerifyOtpRequest req) {
 
         User user = userRepository.findByPhoneNumber(req.getPhoneNumber())
                 .orElseThrow(() -> new ApiException(
@@ -137,6 +133,15 @@ public class AuthService {
 
         user.setPhoneVerified(true);
         userRepository.save(user);
+
+        if (!user.isActive()) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Account suspended"
+            );
+        }
+
+        return generateAuthResponse(user);
     }
 
     // Login
@@ -172,7 +177,7 @@ public class AuthService {
             );
         }
 
-        return tokensFor(user);
+        return generateAuthResponse(user);
     }
 
     // Request Forgot Password OTP
@@ -187,7 +192,6 @@ public class AuthService {
             return;
         }
 
-        // Send password reset OTP through SMS
         otpService.sendPasswordResetOtp(phoneNumber);
     }
 
@@ -244,57 +248,14 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    // Refresh access and refresh tokens
-    public AuthResponse refresh(String refreshToken) {
-
-        try {
-            Claims claims = jwtService.parseRefreshToken(refreshToken);
-
-            Long userId = Long.valueOf(claims.getSubject());
-
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ApiException(
-                            HttpStatus.UNAUTHORIZED,
-                            "Invalid refresh token"
-                    ));
-
-            if (!user.isActive()) {
-                throw new ApiException(
-                        HttpStatus.FORBIDDEN,
-                        "Account suspended"
-                );
-            }
-
-            if (!user.isPhoneVerified()) {
-                throw new ApiException(
-                        HttpStatus.FORBIDDEN,
-                        "Account verification required"
-                );
-            }
-
-            return tokensFor(user);
-
-        } catch (JwtException | IllegalArgumentException e) {
-
-            throw new ApiException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Invalid or expired refresh token"
-            );
-        }
-    }
-
-    // Generate tokens
-    private AuthResponse tokensFor(User user) {
+    // Generate authentication response with one access token
+    private AuthResponse generateAuthResponse(User user) {
 
         String accessToken =
                 jwtService.generateAccessToken(user);
 
-        String refreshToken =
-                jwtService.generateRefreshToken(user);
-
         return new AuthResponse(
                 accessToken,
-                refreshToken,
                 user.getId(),
                 user.getName()
         );

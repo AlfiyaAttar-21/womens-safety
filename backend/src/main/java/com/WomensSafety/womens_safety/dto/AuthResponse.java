@@ -1,3 +1,31 @@
+
 package com.WomensSafety.womens_safety.dto;
 
-public record AuthResponse(String accessToken, String refreshToken, Long userId, String name) {}
+public class AuthResponse {
+
+    private String token;
+    private Long userId;
+    private String name;
+
+    public AuthResponse(
+            String token,
+            Long userId,
+            String name) {
+
+        this.token = token;
+        this.userId = userId;
+        this.name = name;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public String getName() {
+        return name;
+    }
+}

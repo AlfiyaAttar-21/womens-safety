@@ -67,25 +67,33 @@ function Register() {
     try {
       setLoading(true)
 
+      const email = formData.email.trim().toLowerCase()
+      const phone = formData.phoneNumber.trim()
+      const name = formData.name.trim()
+
       const response = await api.post('/users/register', {
         ...formData,
-        email: formData.email.trim().toLowerCase()
+        name,
+        phoneNumber: phone,
+        email
       })
 
       setMessage(
-        response.data.message || 'Registration successful. Please verify OTP.'
+        response.data.message ||
+        'Registration successful. Please verify OTP.'
       )
 
-      // Save user details for My Profile
-      sessionStorage.setItem('safeherUserName', formData.name.trim())
-      sessionStorage.setItem(
-        'safeherEmail',
-        formData.email.trim().toLowerCase()
-      )
-      sessionStorage.setItem(
-        'safeherPhoneNumber',
-        formData.phoneNumber.trim()
-      )
+      // Save profile details for OTP verification and My Profile
+      localStorage.setItem('safeherUserName', name)
+      localStorage.setItem('safeherEmail', email)
+
+      // Phone number is temporarily needed by VerifyOTP.jsx
+      sessionStorage.setItem('safeherPhoneNumber', phone)
+
+      // Remove any old authentication data
+      localStorage.removeItem('safeherAccessToken')
+      localStorage.removeItem('safeherRefreshToken')
+      localStorage.removeItem('safeherUserId')
 
       setTimeout(() => {
         window.location.href = '/verify-otp'

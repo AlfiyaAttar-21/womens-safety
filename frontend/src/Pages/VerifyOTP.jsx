@@ -1,3 +1,4 @@
+
 import { useState, useRef } from 'react'
 import api from '../services/api'
 import { Phone } from 'lucide-react'
@@ -8,7 +9,9 @@ import Button from '../components/Button'
 
 function VerifyOTP() {
   const [phoneNumber, setPhoneNumber] = useState(
-    sessionStorage.getItem('safeherPhoneNumber') || ''
+    localStorage.getItem('safeherPhoneNumber') ||
+    sessionStorage.getItem('safeherPhoneNumber') ||
+    ''
   )
 
   const [otp, setOtp] = useState('')
@@ -17,24 +20,29 @@ function VerifyOTP() {
   const [error, setError] = useState('')
   const boxes = useRef([])
 
-  // 6-box input UI; still writes the same `otp` string
+  // 6-box input UI
   const setDigit = (i, value) => {
     const d = value.replace(/\D/g, '')
+
     if (!d) {
       setOtp(otp.slice(0, i) + otp.slice(i + 1))
       return
     }
+
     const next = (otp.slice(0, i) + d + otp.slice(i + 1)).slice(0, 6)
     setOtp(next)
     boxes.current[Math.min(i + d.length, 5)]?.focus()
   }
 
   const onKeyDown = (i, e) => {
-    if (e.key === 'Backspace' && !otp[i] && i > 0) boxes.current[i - 1]?.focus()
+    if (e.key === 'Backspace' && !otp[i] && i > 0) {
+      boxes.current[i - 1]?.focus()
+    }
   }
 
   const onPaste = (e) => {
     const d = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+
     if (d) {
       e.preventDefault()
       setOtp(d)
@@ -42,6 +50,7 @@ function VerifyOTP() {
     }
   }
 
+  // Verify OTP and automatically log in
   const handleVerify = async (e) => {
     e.preventDefault()
     setMessage('')
@@ -60,15 +69,47 @@ function VerifyOTP() {
     try {
       setLoading(true)
 
-      const response = await api.post('/users/verify-otp', { phoneNumber: phoneNumber, otp: otp })
+      const response = await api.post('/users/verify-otp', {
+        phoneNumber: phoneNumber,
+        otp: otp
+      })
 
-      setMessage(response.data.message || 'Phone verified successfully!')
+      // Save authentication token permanently
+      localStorage.setItem(
+        'safeherAccessToken',
+        response.data.token
+      )
 
+      // Save user details
+      localStorage.setItem(
+        'safeherUserId',
+        response.data.userId
+      )
+
+      localStorage.setItem(
+        'safeherUserName',
+        response.data.name || ''
+      )
+
+      localStorage.setItem(
+        'safeherPhoneNumber',
+        phoneNumber
+      )
+
+      // Remove old session-based authentication data
+      sessionStorage.removeItem('safeherAccessToken')
+      sessionStorage.removeItem('safeherRefreshToken')
+      sessionStorage.removeItem('safeherUserId')
+      sessionStorage.removeItem('safeherUserName')
       sessionStorage.removeItem('safeherPhoneNumber')
 
+      setMessage('Account verified! Redirecting to dashboard...')
+
+      // Redirect to Dashboard
       setTimeout(() => {
-        window.location.href = '/login'
-      }, 1500)
+        window.location.href = '/dashboard'
+      }, 1000)
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -79,6 +120,7 @@ function VerifyOTP() {
     }
   }
 
+  // Resend OTP
   const handleResendOTP = async () => {
     setMessage('')
     setError('')
@@ -86,9 +128,12 @@ function VerifyOTP() {
     try {
       setLoading(true)
 
-      const response = await api.post('/users/resend-otp', { phoneNumber })
+      const response = await api.post('/users/resend-otp', {
+        phoneNumber
+      })
 
       setMessage(response.data.message || 'OTP sent successfully.')
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -106,18 +151,41 @@ function VerifyOTP() {
       footer={
         <>
           Didn’t get a code?{' '}
-          <button type="button" onClick={handleResendOTP} disabled={loading} className="font-semibold text-ink underline disabled:opacity-60">
+          <button
+            type="button"
+            onClick={handleResendOTP}
+            disabled={loading}
+            className="font-semibold text-ink underline disabled:opacity-60"
+          >
             Resend code
           </button>
         </>
       }
     >
       <form onSubmit={handleVerify} noValidate>
-        <Field label="Phone number" icon={Phone} type="tel" placeholder="10-digit mobile number" inputMode="numeric"
-          value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} maxLength="10" required />
 
-        <p className="mb-1.5 text-sm font-semibold" id="otp-label">Verification code</p>
-        <div className="mb-6 flex justify-between gap-2" role="group" aria-labelledby="otp-label" onPaste={onPaste}>
+        <Field
+          label="Phone number"
+          icon={Phone}
+          type="tel"
+          placeholder="10-digit mobile number"
+          inputMode="numeric"
+          value={phoneNumber}
+          onChange={(e) => setPhoneNumber(e.target.value)}
+          maxLength="10"
+          required
+        />
+
+        <p className="mb-1.5 text-sm font-semibold" id="otp-label">
+          Verification code
+        </p>
+
+        <div
+          className="mb-6 flex justify-between gap-2"
+          role="group"
+          aria-labelledby="otp-label"
+          onPaste={onPaste}
+        >
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <input
               key={i}
@@ -140,6 +208,7 @@ function VerifyOTP() {
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? 'Verifying…' : 'Verify'}
         </Button>
+
       </form>
     </AuthLayout>
   )

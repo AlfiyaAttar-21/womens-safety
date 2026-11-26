@@ -7,7 +7,6 @@ import {
   FileText,
   MapPin,
   Bot,
-  UserRound,
   LogOut,
   Settings,
 } from 'lucide-react'
@@ -21,15 +20,24 @@ const nav = [
   { id: 'ai', label: 'AI Assistant', href: '/ai-assistant', icon: Bot },
 ]
 
+// Logout Function
 function defaultLogout() {
-  ;[
+  const keys = [
     'safeherAccessToken',
     'safeherRefreshToken',
     'safeherUserId',
     'safeherUserName',
-    'safeherPhoneNumber'
-  ].forEach((key) => sessionStorage.removeItem(key))
+    'safeherPhoneNumber',
+    'safeherEmail'
+  ]
 
+  // Clear authentication data from localStorage and sessionStorage
+  keys.forEach((key) => {
+    localStorage.removeItem(key)
+    sessionStorage.removeItem(key)
+  })
+
+  // Redirect to Login
   window.location.href = '/login'
 }
 

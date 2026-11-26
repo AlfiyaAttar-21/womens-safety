@@ -1,3 +1,4 @@
+
 import './App.css'
 import Login from './Pages/Login'
 import Register from './Pages/Register'
@@ -12,42 +13,74 @@ import MyProfile from './Pages/MyProfile'
 function App() {
   const path = window.location.pathname
 
+  // Check user authentication from localStorage
+  const isAuthenticated = Boolean(
+    localStorage.getItem('safeherAccessToken')
+  )
+
+  // Protected pages
+  const protectedPaths = [
+    '/dashboard',
+    '/trusted-contacts',
+    '/safe-journey',
+    '/incident-reporting',
+    '/risk-map',
+    '/ai-assistant',
+    '/my-profile'
+  ]
+
+  // Redirect unauthenticated users to Login
+  if (protectedPaths.includes(path) && !isAuthenticated) {
+    window.location.replace('/login')
+    return null
+  }
+
+  // Login Page
   if (path === '/login') {
     return <Login />
   }
 
+  // Registration Page
   if (path === '/register') {
     return <Register />
   }
 
+  // Dashboard
   if (path === '/dashboard') {
     return <Dashboard />
   }
 
+  // Trusted Contacts
   if (path === '/trusted-contacts') {
     return <TrustedContacts />
   }
 
+  // Safe Journey
   if (path === '/safe-journey') {
     return <SafeJourney />
   }
 
+  // Incident Reporting
   if (path === '/incident-reporting') {
     return <IncidentReporting />
   }
 
+  // Risk Map
   if (path === '/risk-map') {
     return <RiskMap />
   }
 
+  // AI Assistant
   if (path === '/ai-assistant') {
     return <AIChatbot />
   }
 
+  // My Profile
   if (path === '/my-profile') {
     return <MyProfile />
   }
 
+  // Homepage
   return (
     <div className="app">
       <nav className="navbar">

@@ -1,3 +1,4 @@
+
 package com.WomensSafety.womens_safety.service;
 
 import java.util.List;
@@ -5,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -30,9 +32,24 @@ public class TextBeeService {
 
     public void sendSms(String phoneNumber, String message) {
 
-        // Add India's country code if the number has 10 digits
-        if (phoneNumber.length() == 10) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw new IllegalArgumentException("Phone number is required");
+        }
+
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("SMS message is required");
+        }
+
+        // Normalize Indian phone number
+        phoneNumber = phoneNumber.replaceAll("[\\s()-]", "");
+
+        if (phoneNumber.matches("\\d{10}")) {
             phoneNumber = "+91" + phoneNumber;
+        } else if (phoneNumber.matches("91\\d{10}")) {
+            phoneNumber = "+" + phoneNumber;
+        } else if (!phoneNumber.matches("\\+91\\d{10}")) {
+            throw new IllegalArgumentException(
+                    "Invalid Indian mobile number");
         }
 
         Map<String, Object> request = Map.of(
@@ -41,12 +58,19 @@ public class TextBeeService {
                 "deviceId", deviceId
         );
 
-        restClient.post()
+        ResponseEntity<String> response = restClient.post()
                 .uri("/gateway/send-sms")
                 .header("x-api-key", apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
-                .toBodilessEntity();
+                .toEntity(String.class);
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("SMS sending failed");
+        }
+
+        System.out.println("TextBee SMS request successful: "
+                + response.getBody());
     }
 }

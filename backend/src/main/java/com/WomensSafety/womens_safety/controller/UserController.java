@@ -39,17 +39,12 @@ public class UserController {
                 ));
     }
 
-    // Verify Registration OTP
+    // Verify Registration OTP and automatically log in
     @PostMapping("/verify-otp")
-    public Map<String, String> verifyOtp(
+    public AuthResponse verifyOtp(
             @Valid @RequestBody VerifyOtpRequest req) {
 
-        authService.verifyOtp(req);
-
-        return Map.of(
-                "message",
-                "Account verified. You can now log in"
-        );
+        return authService.verifyOtp(req);
     }
 
     // Resend Registration OTP
@@ -73,14 +68,6 @@ public class UserController {
         return authService.login(req);
     }
 
-    // Refresh JWT Tokens
-    @PostMapping("/refresh")
-    public AuthResponse refresh(
-            @Valid @RequestBody RefreshRequest req) {
-
-        return authService.refresh(req.getRefreshToken());
-    }
-
     // Forgot Password - Send OTP
     @PostMapping("/forgot-password")
     public Map<String, String> forgotPassword(
@@ -97,7 +84,7 @@ public class UserController {
     // Reset Password
     @PostMapping("/reset-password")
     public Map<String, String> resetPassword(
-            @RequestBody ResetPasswordRequest req) {
+            @Valid @RequestBody ResetPasswordRequest req) {
 
         authService.resetPassword(
                 req.getPhoneNumber(),
