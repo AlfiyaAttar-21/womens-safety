@@ -1,6 +1,8 @@
 
 package com.WomensSafety.womens_safety.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 @Service
 public class TextBeeService {
@@ -22,55 +26,118 @@ public class TextBeeService {
             @Value("${textbee.api.key}") String apiKey,
             @Value("${textbee.device.id}") String deviceId) {
 
+        if (apiUrl == null || apiUrl.isBlank()) {
+            throw new IllegalArgumentException("TextBee API URL is missing");
+        }
+
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalArgumentException("TextBee API key is missing");
+        }
+
+        if (deviceId == null || deviceId.isBlank()) {
+            throw new IllegalArgumentException("TextBee device ID is missing");
+        }
+
         this.restClient = RestClient.builder()
-                .baseUrl(apiUrl)
+                .baseUrl(apiUrl.trim().replaceAll("/+$", ""))
                 .build();
 
-        this.apiKey = apiKey;
-        this.deviceId = deviceId;
+        this.apiKey = apiKey.trim();
+        this.deviceId = deviceId.trim();
+
+        System.out.println("TextBee service initialized successfully.");
     }
 
     public void sendSms(String phoneNumber, String message) {
 
         if (phoneNumber == null || phoneNumber.isBlank()) {
-            throw new IllegalArgumentException("Phone number is required");
+            throw new IllegalArgumentException(
+                    "Phone number is required");
         }
 
         if (message == null || message.isBlank()) {
-            throw new IllegalArgumentException("SMS message is required");
-        }
-
-        // Normalize Indian phone number
-        phoneNumber = phoneNumber.replaceAll("[\\s()-]", "");
-
-        if (phoneNumber.matches("\\d{10}")) {
-            phoneNumber = "+91" + phoneNumber;
-        } else if (phoneNumber.matches("91\\d{10}")) {
-            phoneNumber = "+" + phoneNumber;
-        } else if (!phoneNumber.matches("\\+91\\d{10}")) {
             throw new IllegalArgumentException(
-                    "Invalid Indian mobile number");
+                    "SMS message is required");
         }
 
-        Map<String, Object> request = Map.of(
-                "recipients", List.of(phoneNumber),
-                "message", message,
-                "deviceId", deviceId
-        );
+        phoneNumber = normalizePhoneNumber(phoneNumber);
 
-        ResponseEntity<String> response = restClient.post()
-                .uri("/gateway/send-sms")
-                .header("x-api-key", apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .toEntity(String.class);
+        Map<String, Object> request = new HashMap<>();
 
-        if (!response.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("SMS sending failed");
+        request.put("recipients", List.of(phoneNumber));
+        request.put("message", message);
+        request.put("deviceId", deviceId);
+
+        System.out.println(
+                "Sending TextBee SMS to recipient: " + phoneNumber);
+
+        try {
+
+            ResponseEntity<String> response = restClient.post()
+                    .uri("/gateway/send-sms")
+                    .header("x-api-key", apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .toEntity(String.class);
+
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                throw new IllegalStateException(
+                        "TextBee returned HTTP status: "
+                                + response.getStatusCode());
+            }
+
+            System.out.println(
+                    "TextBee accepted SMS request. HTTP status: "
+                            + response.getStatusCode());
+
+            System.out.println(
+                    "TextBee response: " + response.getBody());
+
+        } catch (RestClientResponseException e) {
+
+            System.err.println(
+                    "TextBee API rejected SMS request.");
+
+            System.err.println(
+                    "HTTP status: " + e.getStatusCode());
+
+            System.err.println(
+                    "Response body: " + e.getResponseBodyAsString());
+
+            throw new IllegalStateException(
+                    "TextBee SMS failed with HTTP "
+                            + e.getStatusCode()
+                            + ": " + e.getResponseBodyAsString(), e);
+
+        } catch (RestClientException e) {
+
+            System.err.println(
+                    "TextBee connection error: " + e.getMessage());
+
+            throw new IllegalStateException(
+                    "Unable to connect to TextBee API", e);
+        }
+    }
+
+    private String normalizePhoneNumber(String phoneNumber) {
+
+        String phone = phoneNumber.replaceAll("[\\s()-]", "");
+
+        if (phone.matches("\\d{10}")) {
+
+            phone = "+91" + phone;
+
+        } else if (phone.matches("91\\d{10}")) {
+
+            phone = "+" + phone;
+
+        } else if (!phone.matches("\\+91\\d{10}")) {
+
+            throw new IllegalArgumentException(
+                    "Invalid Indian mobile number: " + phoneNumber);
         }
 
-        System.out.println("TextBee SMS request successful: "
-                + response.getBody());
+        return phone;
     }
 }
