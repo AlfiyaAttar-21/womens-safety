@@ -1,4 +1,3 @@
-
 import './App.css'
 import Login from './Pages/Login'
 import Register from './Pages/Register'
@@ -9,6 +8,10 @@ import IncidentReporting from './Pages/IncidentRepository'
 import RiskMap from './Pages/RiskMap'
 import AIChatbot from './Pages/AIChatbot'
 import MyProfile from './Pages/MyProfile'
+import VerifyOTP from './Pages/VerifyOTP'
+import ForgotPassword from './Pages/ForgotPassword'
+import Consent from './Pages/Consent'
+import TrackLocation from './Pages/TrackLocation'
 
 function App() {
   const path = window.location.pathname
@@ -33,6 +36,25 @@ function App() {
   if (protectedPaths.includes(path) && !isAuthenticated) {
     window.location.replace('/login')
     return null
+  }
+
+  // Public pages
+  if (path === '/verify-otp') {
+    return <VerifyOTP />
+  }
+
+  if (path === '/forgot-password') {
+    return <ForgotPassword />
+  }
+
+  // Trusted contact consent link: /consent/<token>
+  if (path.startsWith('/consent/')) {
+    return <Consent />
+  }
+
+  // Live tracking link: /track/<token>
+  if (path.startsWith('/track/')) {
+    return <TrackLocation />
   }
 
   // Login Page

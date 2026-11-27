@@ -95,7 +95,7 @@ function MyProfile() {
     )
 
     if (confirmLogout) {
-      sessionStorage.removeItem('safeherAccessToken')
+      localStorage.removeItem('safeherAccessToken')
       sessionStorage.removeItem('safeherRefreshToken')
       sessionStorage.removeItem('safeherUserId')
       sessionStorage.removeItem('safeherUserName')

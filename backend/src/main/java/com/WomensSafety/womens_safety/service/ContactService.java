@@ -28,17 +28,20 @@ public class ContactService {
     private final ContactRepository contactRepository;
     private final UserRepository userRepository;
     private final TextBeeService textBeeService;
+    private final EmailService emailService;
     private final String frontendUrl;
     private final SecureRandom random = new SecureRandom();
 
     public ContactService(ContactRepository contactRepository,
                          UserRepository userRepository,
                          TextBeeService textBeeService,
+                         EmailService emailService,
                          @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
 
         this.contactRepository = contactRepository;
         this.userRepository = userRepository;
         this.textBeeService = textBeeService;
+        this.emailService = emailService;
         this.frontendUrl = frontendUrl;
     }
 
@@ -227,11 +230,34 @@ public class ContactService {
 
         String link = frontendUrl + "/consent/" + c.getConsentToken();
 
+        // Shows the exact link in the console, for testing
+        System.out.println("CONSENT LINK: " + link);
+
         String message = user.getName()
                 + " added you as a trusted contact on Women's Safety Companion. "
                 + "You will get alerts only if you accept. "
                 + "Accept or decline here: " + link;
 
-        textBeeService.sendSms(c.getPhone(), message);
+        // 1) Email: arrives instantly, does not depend on a phone
+        if (c.getEmail() != null && !c.getEmail().isBlank()) {
+            try {
+                emailService.send(
+                        c.getEmail().trim(),
+                        "Trusted contact request from " + user.getName(),
+                        "Hello " + c.getName() + ",\n\n" + message
+                                + "\n\nIf you do not know this person, "
+                                + "you can ignore this message.");
+                System.out.println("Consent email sent to " + c.getEmail());
+            } catch (Exception e) {
+                System.out.println("Consent email failed: " + e.getMessage());
+            }
+        }
+
+        // 2) SMS: sent through TextBee (can be slow if the phone sleeps)
+        try {
+            textBeeService.sendSms(c.getPhone(), message);
+        } catch (Exception e) {
+            System.out.println("Consent SMS failed: " + e.getMessage());
+        }
     }
 }

@@ -42,7 +42,7 @@ function SafeJourney() {
   const [error, setError] = useState('')
 
   const watchIdRef = useRef(null)
-  const userId = sessionStorage.getItem('safeherUserId')
+  const userId = localStorage.getItem('safeherUserId')
 
   const today = new Date()
 

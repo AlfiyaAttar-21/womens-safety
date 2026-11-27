@@ -4,24 +4,46 @@ const api = axios.create({
   baseURL: "/api",
 });
 
-// Attach the JWT to every request
+// Same key that Login.jsx and VerifyOTP.jsx save
+const TOKEN_KEY = "safeherAccessToken";
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token"); // change to your real key name
-  if (token) {
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  if (token && token !== "undefined" && token !== "null") {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
+// If the token is missing/invalid, send the user to login
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || "";
+    const isAuthCall = url.includes("/users/");
+
+    if (error.response?.status === 401 && !isAuthCall) {
+      [
+        "safeherAccessToken",
+        "safeherRefreshToken",
+        "safeherUserId",
+        "safeherUserName",
+        "safeherPhoneNumber",
+        "safeherEmail",
+      ].forEach((key) => {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+      });
+
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;
-
-/*
-  USAGE (in your contacts page):
-
-  import api from "../api";
-
-  const res = await api.get("/contacts");
-  await api.post("/contacts", { name, phoneNumber });
-
-  Use `api` for every backend call, not plain `axios`.
-*/
