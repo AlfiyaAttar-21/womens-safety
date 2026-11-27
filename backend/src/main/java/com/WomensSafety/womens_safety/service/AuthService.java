@@ -249,15 +249,18 @@ public class AuthService {
     }
 
     // Generate authentication response with one access token
-    private AuthResponse generateAuthResponse(User user) {
 
-        String accessToken =
-                jwtService.generateAccessToken(user);
+private AuthResponse generateAuthResponse(User user) {
 
-        return new AuthResponse(
-                accessToken,
-                user.getId(),
-                user.getName()
-        );
-    }
+    String accessToken =
+            jwtService.generateAccessToken(user);
+
+    return new AuthResponse(
+            accessToken,
+            user.getId(),
+            user.getName(),
+            user.getEmail()
+    );
+}
+
 }

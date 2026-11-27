@@ -1,4 +1,6 @@
+
 import { useState } from 'react'
+
 import {
   UserRound,
   Mail,
@@ -17,10 +19,11 @@ import {
 import AppShell from '../components/AppShell'
 
 function MyProfile() {
+
   const [profile, setProfile] = useState({
-    name: sessionStorage.getItem('safeherUserName') || '',
-    email: sessionStorage.getItem('safeherEmail') || '',
-    mobile: sessionStorage.getItem('safeherPhoneNumber') || ''
+    name: localStorage.getItem('safeherUserName') || '',
+    email: localStorage.getItem('safeherEmail') || '',
+    mobile: localStorage.getItem('safeherPhoneNumber') || ''
   })
 
   const [originalProfile, setOriginalProfile] = useState(profile)
@@ -78,9 +81,9 @@ function MyProfile() {
       mobile: profile.mobile.trim()
     }
 
-    sessionStorage.setItem('safeherUserName', updatedProfile.name)
-    sessionStorage.setItem('safeherEmail', updatedProfile.email)
-    sessionStorage.setItem('safeherPhoneNumber', updatedProfile.mobile)
+    localStorage.setItem('safeherUserName', updatedProfile.name)
+    localStorage.setItem('safeherEmail', updatedProfile.email)
+    localStorage.setItem('safeherPhoneNumber', updatedProfile.mobile)
 
     setProfile(updatedProfile)
     setOriginalProfile(updatedProfile)
@@ -96,6 +99,13 @@ function MyProfile() {
 
     if (confirmLogout) {
       localStorage.removeItem('safeherAccessToken')
+      localStorage.removeItem('safeherRefreshToken')
+      localStorage.removeItem('safeherUserId')
+      localStorage.removeItem('safeherUserName')
+      localStorage.removeItem('safeherEmail')
+      localStorage.removeItem('safeherPhoneNumber')
+
+      sessionStorage.removeItem('safeherAccessToken')
       sessionStorage.removeItem('safeherRefreshToken')
       sessionStorage.removeItem('safeherUserId')
       sessionStorage.removeItem('safeherUserName')
@@ -117,7 +127,6 @@ function MyProfile() {
 
         <div className="mx-auto max-w-6xl">
 
-          {/* PAGE HEADER */}
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
 
             <div>
@@ -148,13 +157,10 @@ function MyProfile() {
 
           </div>
 
-          {/* PROFILE LAYOUT */}
           <div className="grid gap-7 lg:grid-cols-[1.6fr_1fr]">
 
-            {/* PROFILE CARD */}
             <section className="overflow-hidden rounded-3xl border border-[#D9CFB0] bg-white shadow-sm">
 
-              {/* PROFILE TOP */}
               <div className="relative overflow-hidden bg-[#EAE5D3] px-6 py-10 text-center">
 
                 <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-[#D5DDBB]/60" />
@@ -184,7 +190,6 @@ function MyProfile() {
 
               </div>
 
-              {/* PROFILE CONTENT */}
               <div className="p-6 md:p-8">
 
                 <div className="mb-7 flex items-center justify-between gap-3">
@@ -212,7 +217,6 @@ function MyProfile() {
 
                 </div>
 
-                {/* SUCCESS MESSAGE */}
                 {success && (
                   <div className="mb-6 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
                     <CheckCircle2 size={19} />
@@ -222,9 +226,7 @@ function MyProfile() {
 
                 <form onSubmit={handleSave} className="space-y-5">
 
-                  {/* NAME */}
                   <div>
-
                     <label
                       htmlFor="profile-name"
                       className="mb-2 flex items-center gap-2 text-sm font-bold text-[#55513F]"
@@ -244,12 +246,9 @@ function MyProfile() {
                       maxLength={100}
                       className="w-full rounded-xl border border-[#D9CFB0] bg-[#FAF8F2] px-4 py-3.5 text-sm text-[#2C2A1E] outline-none transition focus:border-[#8D9D4F] focus:ring-2 focus:ring-[#8D9D4F]/20 disabled:cursor-not-allowed disabled:opacity-75"
                     />
-
                   </div>
 
-                  {/* EMAIL */}
                   <div>
-
                     <label
                       htmlFor="profile-email"
                       className="mb-2 flex items-center gap-2 text-sm font-bold text-[#55513F]"
@@ -269,12 +268,9 @@ function MyProfile() {
                       maxLength={150}
                       className="w-full rounded-xl border border-[#D9CFB0] bg-[#FAF8F2] px-4 py-3.5 text-sm text-[#2C2A1E] outline-none transition focus:border-[#8D9D4F] focus:ring-2 focus:ring-[#8D9D4F]/20 disabled:cursor-not-allowed disabled:opacity-75"
                     />
-
                   </div>
 
-                  {/* MOBILE */}
                   <div>
-
                     <label
                       htmlFor="profile-mobile"
                       className="mb-2 flex items-center gap-2 text-sm font-bold text-[#55513F]"
@@ -294,12 +290,9 @@ function MyProfile() {
                       maxLength={10}
                       className="w-full rounded-xl border border-[#D9CFB0] bg-[#FAF8F2] px-4 py-3.5 text-sm text-[#2C2A1E] outline-none transition focus:border-[#8D9D4F] focus:ring-2 focus:ring-[#8D9D4F]/20 disabled:cursor-not-allowed disabled:opacity-75"
                     />
-
                   </div>
 
-                  {/* FORM BUTTONS */}
                   {isEditing && (
-
                     <div className="flex flex-col gap-3 border-t border-[#E9E2D0] pt-6 sm:flex-row sm:justify-end">
 
                       <button
@@ -320,7 +313,6 @@ function MyProfile() {
                       </button>
 
                     </div>
-
                   )}
 
                 </form>
@@ -329,10 +321,8 @@ function MyProfile() {
 
             </section>
 
-            {/* SIDE COLUMN */}
             <aside className="space-y-5">
 
-              {/* SAFETY CARD */}
               <div className="rounded-3xl border border-[#D9CFB0] bg-white p-6 shadow-sm">
 
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8ECD9] text-[#6B7A3A]">
@@ -355,7 +345,6 @@ function MyProfile() {
 
               </div>
 
-              {/* SECURITY CARD */}
               <div className="flex items-start gap-4 rounded-3xl border border-[#D9CFB0] bg-[#F0EAD6] p-6">
 
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#6B7A3A]">
@@ -374,7 +363,6 @@ function MyProfile() {
 
               </div>
 
-              {/* LOGOUT */}
               <div className="rounded-3xl border border-[#E7C9BD] bg-[#FBF0E9] p-6">
 
                 <h3 className="font-bold text-[#63372E]">
@@ -400,7 +388,6 @@ function MyProfile() {
 
           </div>
 
-          {/* FOOTER NOTE */}
           <div className="mt-7 flex items-center justify-center gap-2 rounded-2xl border border-[#D9CFB0] bg-[#F0EAD6] px-5 py-4 text-center text-xs font-medium text-[#716D5C]">
             <ShieldCheck size={16} className="shrink-0 text-[#8D9D4F]" />
             Your privacy and safety are important to us.

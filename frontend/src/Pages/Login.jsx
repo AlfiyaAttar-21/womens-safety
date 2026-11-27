@@ -49,34 +49,43 @@ function Login() {
 
       const response = await api.post('/users/login', formData)
 
-      // Save authentication token permanently
+      // Save authentication token
       localStorage.setItem(
         'safeherAccessToken',
         response.data.token
       )
 
-      // Save user details
+      // Save user ID
       localStorage.setItem(
         'safeherUserId',
         response.data.userId
       )
 
+      // Save user name
       localStorage.setItem(
         'safeherUserName',
         response.data.name || ''
       )
 
+      // Save email
+      localStorage.setItem(
+        'safeherEmail',
+        response.data.email || ''
+      )
+
+      // Save mobile number
       localStorage.setItem(
         'safeherPhoneNumber',
         formData.phoneNumber.trim()
       )
 
-      // Remove old session-based authentication data
+      // Remove old session-based data
       sessionStorage.removeItem('safeherAccessToken')
       sessionStorage.removeItem('safeherRefreshToken')
       sessionStorage.removeItem('safeherUserId')
       sessionStorage.removeItem('safeherUserName')
       sessionStorage.removeItem('safeherPhoneNumber')
+      sessionStorage.removeItem('safeherEmail')
 
       // Redirect to Dashboard
       window.location.href = '/dashboard'
