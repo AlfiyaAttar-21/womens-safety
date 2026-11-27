@@ -1,3 +1,4 @@
+
 package com.WomensSafety.womens_safety.service;
 
 import com.WomensSafety.womens_safety.dto.ContactRequest;
@@ -30,19 +31,23 @@ public class ContactService {
     private final TextBeeService textBeeService;
     private final EmailService emailService;
     private final String frontendUrl;
+
     private final SecureRandom random = new SecureRandom();
 
-    public ContactService(ContactRepository contactRepository,
-                         UserRepository userRepository,
-                         TextBeeService textBeeService,
-                         EmailService emailService,
-                         @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
+    public ContactService(
+            ContactRepository contactRepository,
+            UserRepository userRepository,
+            TextBeeService textBeeService,
+            EmailService emailService,
+            @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
 
         this.contactRepository = contactRepository;
         this.userRepository = userRepository;
         this.textBeeService = textBeeService;
         this.emailService = emailService;
-        this.frontendUrl = frontendUrl;
+
+        // Remove trailing slash from the configured URL.
+        this.frontendUrl = frontendUrl.trim().replaceAll("/+$", "");
     }
 
     @Transactional
@@ -51,41 +56,48 @@ public class ContactService {
         User user = findUser(userId);
 
         if (req.getPhone().equals(user.getPhoneNumber())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "You cannot add your own number");
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "You cannot add your own number");
         }
 
         long current = contactRepository.countByUserIdAndConsentStatusNot(
                 userId, ConsentStatus.OPTED_OUT);
 
         if (current >= MAX_CONTACTS) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
                     "You can add up to " + MAX_CONTACTS + " trusted contacts");
         }
 
         if (contactRepository.existsByUserIdAndPhone(userId, req.getPhone())) {
-            throw new ApiException(HttpStatus.CONFLICT,
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
                     "This number is already in your contacts (delete it first to add it again)");
         }
 
-        Contact c = new Contact();
-        c.setUser(user);
-        c.setName(req.getName().trim());
-        c.setPhone(req.getPhone());
-        c.setEmail(req.getEmail());
-        c.setRelationship(req.getRelationship());
-        c.setConsentStatus(ConsentStatus.PENDING);
-        c.setStatus(ConsentStatus.PENDING.name());
+        Contact contact = new Contact();
 
-        newConsentRequest(c);
-        contactRepository.save(c);
+        contact.setUser(user);
+        contact.setName(req.getName().trim());
+        contact.setPhone(req.getPhone());
+        contact.setEmail(req.getEmail());
+        contact.setRelationship(req.getRelationship());
+        contact.setConsentStatus(ConsentStatus.PENDING);
+        contact.setStatus(ConsentStatus.PENDING.name());
 
-        sendConsentSms(user, c);
+        newConsentRequest(contact);
 
-        return ContactResponse.from(c);
+        contactRepository.save(contact);
+
+        sendConsentSms(user, contact);
+
+        return ContactResponse.from(contact);
     }
 
     @Transactional(readOnly = true)
     public List<ContactResponse> listContacts(Long userId) {
+
         return contactRepository.findByUserId(userId)
                 .stream()
                 .map(ContactResponse::from)
@@ -93,53 +105,64 @@ public class ContactService {
     }
 
     @Transactional
-    public ContactResponse updateContact(Long userId, Long contactId, ContactRequest req) {
+    public ContactResponse updateContact(
+            Long userId,
+            Long contactId,
+            ContactRequest req) {
 
         User user = findUser(userId);
 
-        Contact c = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
                 .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "Contact not found"));
+                        HttpStatus.NOT_FOUND,
+                        "Contact not found"));
 
         if (req.getPhone().equals(user.getPhoneNumber())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "You cannot add your own number");
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "You cannot add your own number");
         }
 
-        boolean phoneChanged = !c.getPhone().equals(req.getPhone());
+        boolean phoneChanged = !contact.getPhone().equals(req.getPhone());
 
-        if (phoneChanged && contactRepository.existsByUserIdAndPhone(userId, req.getPhone())) {
-            throw new ApiException(HttpStatus.CONFLICT,
+        if (phoneChanged &&
+                contactRepository.existsByUserIdAndPhone(userId, req.getPhone())) {
+
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
                     "This number is already in your contacts");
         }
 
-        c.setName(req.getName().trim());
-        c.setPhone(req.getPhone());
-        c.setEmail(req.getEmail());
-        c.setRelationship(req.getRelationship());
+        contact.setName(req.getName().trim());
+        contact.setPhone(req.getPhone());
+        contact.setEmail(req.getEmail());
+        contact.setRelationship(req.getRelationship());
 
         if (phoneChanged) {
-            c.setConsentStatus(ConsentStatus.PENDING);
-            c.setStatus(ConsentStatus.PENDING.name());
-            newConsentRequest(c);
+            contact.setConsentStatus(ConsentStatus.PENDING);
+            contact.setStatus(ConsentStatus.PENDING.name());
+
+            newConsentRequest(contact);
         }
 
-        contactRepository.save(c);
+        contactRepository.save(contact);
 
         if (phoneChanged) {
-            sendConsentSms(user, c);
+            sendConsentSms(user, contact);
         }
 
-        return ContactResponse.from(c);
+        return ContactResponse.from(contact);
     }
 
     @Transactional
     public void removeContact(Long userId, Long contactId) {
 
-        Contact c = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
                 .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "Contact not found"));
+                        HttpStatus.NOT_FOUND,
+                        "Contact not found"));
 
-        contactRepository.delete(c);
+        contactRepository.delete(contact);
     }
 
     @Transactional
@@ -147,117 +170,143 @@ public class ContactService {
 
         User user = findUser(userId);
 
-        Contact c = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
                 .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "Contact not found"));
+                        HttpStatus.NOT_FOUND,
+                        "Contact not found"));
 
-        if (c.getConsentStatus() != ConsentStatus.PENDING) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
+        if (contact.getConsentStatus() != ConsentStatus.PENDING) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
                     "This contact has already answered");
         }
 
-        newConsentRequest(c);
-        contactRepository.save(c);
-        sendConsentSms(user, c);
+        newConsentRequest(contact);
+
+        contactRepository.save(contact);
+
+        sendConsentSms(user, contact);
     }
 
     @Transactional
     public void accept(String token) {
 
-        Contact c = findByToken(token);
+        Contact contact = findByToken(token);
 
-        if (c.getConsentStatus() == ConsentStatus.OPTED_OUT) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
+        if (contact.getConsentStatus() == ConsentStatus.OPTED_OUT) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
                     "You opted out. Ask to be added again");
         }
 
-        if (c.getConsentStatus() == ConsentStatus.PENDING
-                && c.getConsentRequestedAt().plusDays(CONSENT_VALID_DAYS)
-                .isBefore(LocalDateTime.now())) {
+        if (contact.getConsentStatus() == ConsentStatus.PENDING
+                && contact.getConsentRequestedAt()
+                        .plusDays(CONSENT_VALID_DAYS)
+                        .isBefore(LocalDateTime.now())) {
 
-            throw new ApiException(HttpStatus.GONE,
+            throw new ApiException(
+                    HttpStatus.GONE,
                     "This link has expired. Ask to receive a new one");
         }
 
-        c.setConsentStatus(ConsentStatus.ACCEPTED);
-        c.setStatus(ConsentStatus.ACCEPTED.name());
+        contact.setConsentStatus(ConsentStatus.ACCEPTED);
+        contact.setStatus(ConsentStatus.ACCEPTED.name());
 
-        contactRepository.save(c);
+        contactRepository.save(contact);
     }
 
     @Transactional
     public void optOut(String token) {
 
-        Contact c = findByToken(token);
+        Contact contact = findByToken(token);
 
-        c.setConsentStatus(ConsentStatus.OPTED_OUT);
-        c.setStatus(ConsentStatus.OPTED_OUT.name());
+        contact.setConsentStatus(ConsentStatus.OPTED_OUT);
+        contact.setStatus(ConsentStatus.OPTED_OUT.name());
 
-        contactRepository.save(c);
+        contactRepository.save(contact);
     }
 
     @Transactional(readOnly = true)
     public List<Contact> getConfirmedContacts(Long userId) {
+
         return contactRepository.findByUserIdAndConsentStatus(
-                userId, ConsentStatus.ACCEPTED);
+                userId,
+                ConsentStatus.ACCEPTED);
     }
 
     private User findUser(Long userId) {
+
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
                         "User not found"));
     }
 
     private Contact findByToken(String token) {
+
         return contactRepository.findByConsentToken(token)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
                         "Invalid link"));
     }
 
-    private void newConsentRequest(Contact c) {
+    private void newConsentRequest(Contact contact) {
 
         byte[] bytes = new byte[32];
+
         random.nextBytes(bytes);
 
-        c.setConsentToken(Base64.getUrlEncoder()
+        String token = Base64.getUrlEncoder()
                 .withoutPadding()
-                .encodeToString(bytes));
+                .encodeToString(bytes);
 
-        c.setConsentRequestedAt(LocalDateTime.now());
+        contact.setConsentToken(token);
+        contact.setConsentRequestedAt(LocalDateTime.now());
     }
 
-    private void sendConsentSms(User user, Contact c) {
+    private void sendConsentSms(User user, Contact contact) {
 
-        String link = frontendUrl + "/consent/" + c.getConsentToken();
+        String link = frontendUrl + "/consent/" + contact.getConsentToken();
 
-        // Shows the exact link in the console, for testing
         System.out.println("CONSENT LINK: " + link);
 
         String message = user.getName()
                 + " added you as a trusted contact on Women's Safety Companion. "
                 + "You will get alerts only if you accept. "
-                + "Accept or decline here: " + link;
+                + "Accept or decline here: "
+                + link;
 
-        // 1) Email: arrives instantly, does not depend on a phone
-        if (c.getEmail() != null && !c.getEmail().isBlank()) {
+        // Send email when an email address is available.
+        if (contact.getEmail() != null && !contact.getEmail().isBlank()) {
+
             try {
                 emailService.send(
-                        c.getEmail().trim(),
+                        contact.getEmail().trim(),
                         "Trusted contact request from " + user.getName(),
-                        "Hello " + c.getName() + ",\n\n" + message
+                        "Hello " + contact.getName() + ",\n\n"
+                                + message
                                 + "\n\nIf you do not know this person, "
                                 + "you can ignore this message.");
-                System.out.println("Consent email sent to " + c.getEmail());
+
+                System.out.println(
+                        "Consent email sent to " + contact.getEmail());
+
             } catch (Exception e) {
-                System.out.println("Consent email failed: " + e.getMessage());
+                System.err.println(
+                        "Consent email failed: " + e.getMessage());
             }
         }
 
-        // 2) SMS: sent through TextBee (can be slow if the phone sleeps)
+        // Send SMS through TextBee.
         try {
-            textBeeService.sendSms(c.getPhone(), message);
+            textBeeService.sendSms(contact.getPhone(), message);
+
+            System.out.println(
+                    "Consent SMS request sent to " + contact.getPhone());
+
         } catch (Exception e) {
-            System.out.println("Consent SMS failed: " + e.getMessage());
+            System.err.println(
+                    "Consent SMS failed: " + e.getMessage());
         }
     }
 }
