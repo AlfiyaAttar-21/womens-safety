@@ -26,6 +26,10 @@ public class ContactService {
     private static final int MAX_CONTACTS = 5;
     private static final int CONSENT_VALID_DAYS = 7;
 
+    // Deployed SafeHer backend URL
+    private static final String DEFAULT_FRONTEND_URL =
+            "https://womens-safety-zczy.onrender.com";
+
     private final ContactRepository contactRepository;
     private final UserRepository userRepository;
     private final TextBeeService textBeeService;
@@ -39,15 +43,26 @@ public class ContactService {
             UserRepository userRepository,
             TextBeeService textBeeService,
             EmailService emailService,
-            @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
+            @Value("${app.frontend-url:https://womens-safety-zczy.onrender.com}")
+            String frontendUrl) {
 
         this.contactRepository = contactRepository;
         this.userRepository = userRepository;
         this.textBeeService = textBeeService;
         this.emailService = emailService;
 
-        // Remove trailing slash from the configured URL.
-        this.frontendUrl = frontendUrl.trim().replaceAll("/+$", "");
+        String configuredUrl = frontendUrl == null
+                ? DEFAULT_FRONTEND_URL
+                : frontendUrl.trim();
+
+        configuredUrl = configuredUrl.replaceAll("/+$", "");
+
+        if (!configuredUrl.startsWith("https://womens-safety-zczy.onrender.com")) {
+            throw new IllegalArgumentException(
+                    "APP_FRONTEND_URL must use https://womens-safety-zczy.onrender.com");
+        }
+
+        this.frontendUrl = configuredUrl;
     }
 
     @Transactional
@@ -87,7 +102,6 @@ public class ContactService {
         contact.setStatus(ConsentStatus.PENDING.name());
 
         newConsentRequest(contact);
-
         contactRepository.save(contact);
 
         sendConsentSms(user, contact);
@@ -182,7 +196,6 @@ public class ContactService {
         }
 
         newConsentRequest(contact);
-
         contactRepository.save(contact);
 
         sendConsentSms(user, contact);
@@ -253,7 +266,6 @@ public class ContactService {
     private void newConsentRequest(Contact contact) {
 
         byte[] bytes = new byte[32];
-
         random.nextBytes(bytes);
 
         String token = Base64.getUrlEncoder()
@@ -276,9 +288,7 @@ public class ContactService {
                 + "Accept or decline here: "
                 + link;
 
-        // Send email when an email address is available.
         if (contact.getEmail() != null && !contact.getEmail().isBlank()) {
-
             try {
                 emailService.send(
                         contact.getEmail().trim(),
@@ -297,7 +307,6 @@ public class ContactService {
             }
         }
 
-        // Send SMS through TextBee.
         try {
             textBeeService.sendSms(contact.getPhone(), message);
 
