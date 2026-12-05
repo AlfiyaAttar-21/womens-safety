@@ -19,19 +19,19 @@ public class User {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(nullable = false, unique = true, length = 15)
+    @Column(unique = true, length = 15)
     private String phoneNumber;
 
     @Column(unique = true, length = 150)
     private String email;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 100)
     private String passwordHash;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 100)
     private String normalPinHash;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 100)
     private String duressPinHash;
 
     @Enumerated(EnumType.STRING)

@@ -1,4 +1,3 @@
-
 package com.WomensSafety.womens_safety.controller;
 
 import com.WomensSafety.womens_safety.dto.*;
@@ -66,6 +65,14 @@ public class UserController {
             @Valid @RequestBody LoginRequest req) {
 
         return authService.login(req);
+    }
+
+    // Google Login
+    @PostMapping("/google-login")
+    public AuthResponse googleLogin(
+            @Valid @RequestBody GoogleLoginRequest req) {
+
+        return authService.googleLogin(req.getAccessToken());
     }
 
     // Forgot Password - Send OTP
