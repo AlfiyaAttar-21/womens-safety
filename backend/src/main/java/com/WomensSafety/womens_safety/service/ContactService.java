@@ -26,9 +26,9 @@ public class ContactService {
     private static final int MAX_CONTACTS = 5;
     private static final int CONSENT_VALID_DAYS = 7;
 
-    // Deployed SafeHer backend URL
+    // Deployed React frontend URL
     private static final String DEFAULT_FRONTEND_URL =
-            "https://womens-safety-zczy.onrender.com";
+            "https://womens-safety-1-zlzi.onrender.com";
 
     private final ContactRepository contactRepository;
     private final UserRepository userRepository;
@@ -43,7 +43,7 @@ public class ContactService {
             UserRepository userRepository,
             TextBeeService textBeeService,
             EmailService emailService,
-            @Value("${app.frontend-url:https://womens-safety-zczy.onrender.com}")
+            @Value("${app.frontend-url:https://womens-safety-1-zlzi.onrender.com}")
             String frontendUrl) {
 
         this.contactRepository = contactRepository;
@@ -57,14 +57,20 @@ public class ContactService {
 
         configuredUrl = configuredUrl.replaceAll("/+$", "");
 
-        if (!configuredUrl.startsWith("https://womens-safety-zczy.onrender.com")) {
+        // Accept any valid HTTP or HTTPS frontend URL.
+        // Do not restrict this to the backend URL.
+        if (configuredUrl.isEmpty()
+                || (!configuredUrl.startsWith("http://")
+                && !configuredUrl.startsWith("https://"))) {
+
             throw new IllegalArgumentException(
-                    "APP_FRONTEND_URL must use https://womens-safety-zczy.onrender.com");
+                    "APP_FRONTEND_URL must start with http:// or https://");
         }
 
         this.frontendUrl = configuredUrl;
     }
 
+    // Add trusted contact
     @Transactional
     public ContactResponse addContact(Long userId, ContactRequest req) {
 
@@ -98,10 +104,12 @@ public class ContactService {
         contact.setPhone(req.getPhone());
         contact.setEmail(req.getEmail());
         contact.setRelationship(req.getRelationship());
+
         contact.setConsentStatus(ConsentStatus.PENDING);
         contact.setStatus(ConsentStatus.PENDING.name());
 
         newConsentRequest(contact);
+
         contactRepository.save(contact);
 
         sendConsentSms(user, contact);
@@ -109,6 +117,7 @@ public class ContactService {
         return ContactResponse.from(contact);
     }
 
+    // Get all trusted contacts
     @Transactional(readOnly = true)
     public List<ContactResponse> listContacts(Long userId) {
 
@@ -118,6 +127,7 @@ public class ContactService {
                 .toList();
     }
 
+    // Update trusted contact
     @Transactional
     public ContactResponse updateContact(
             Long userId,
@@ -126,7 +136,8 @@ public class ContactService {
 
         User user = findUser(userId);
 
-        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(
+                        contactId, userId)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND,
                         "Contact not found"));
@@ -139,8 +150,9 @@ public class ContactService {
 
         boolean phoneChanged = !contact.getPhone().equals(req.getPhone());
 
-        if (phoneChanged &&
-                contactRepository.existsByUserIdAndPhone(userId, req.getPhone())) {
+        if (phoneChanged
+                && contactRepository.existsByUserIdAndPhone(
+                        userId, req.getPhone())) {
 
             throw new ApiException(
                     HttpStatus.CONFLICT,
@@ -168,10 +180,12 @@ public class ContactService {
         return ContactResponse.from(contact);
     }
 
+    // Remove trusted contact
     @Transactional
     public void removeContact(Long userId, Long contactId) {
 
-        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(
+                        contactId, userId)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND,
                         "Contact not found"));
@@ -179,12 +193,14 @@ public class ContactService {
         contactRepository.delete(contact);
     }
 
+    // Resend consent request
     @Transactional
     public void resendConsent(Long userId, Long contactId) {
 
         User user = findUser(userId);
 
-        Contact contact = contactRepository.findByIdAndUserId(contactId, userId)
+        Contact contact = contactRepository.findByIdAndUserId(
+                        contactId, userId)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND,
                         "Contact not found"));
@@ -196,11 +212,13 @@ public class ContactService {
         }
 
         newConsentRequest(contact);
+
         contactRepository.save(contact);
 
         sendConsentSms(user, contact);
     }
 
+    // Accept consent request
     @Transactional
     public void accept(String token) {
 
@@ -214,8 +232,8 @@ public class ContactService {
 
         if (contact.getConsentStatus() == ConsentStatus.PENDING
                 && contact.getConsentRequestedAt()
-                        .plusDays(CONSENT_VALID_DAYS)
-                        .isBefore(LocalDateTime.now())) {
+                .plusDays(CONSENT_VALID_DAYS)
+                .isBefore(LocalDateTime.now())) {
 
             throw new ApiException(
                     HttpStatus.GONE,
@@ -228,6 +246,7 @@ public class ContactService {
         contactRepository.save(contact);
     }
 
+    // Opt out of trusted contact request
     @Transactional
     public void optOut(String token) {
 
@@ -239,6 +258,7 @@ public class ContactService {
         contactRepository.save(contact);
     }
 
+    // Get accepted trusted contacts
     @Transactional(readOnly = true)
     public List<Contact> getConfirmedContacts(Long userId) {
 
@@ -247,6 +267,7 @@ public class ContactService {
                 ConsentStatus.ACCEPTED);
     }
 
+    // Find user by ID
     private User findUser(Long userId) {
 
         return userRepository.findById(userId)
@@ -255,6 +276,7 @@ public class ContactService {
                         "User not found"));
     }
 
+    // Find contact using consent token
     private Contact findByToken(String token) {
 
         return contactRepository.findByConsentToken(token)
@@ -263,9 +285,11 @@ public class ContactService {
                         "Invalid link"));
     }
 
+    // Generate secure consent token
     private void newConsentRequest(Contact contact) {
 
         byte[] bytes = new byte[32];
+
         random.nextBytes(bytes);
 
         String token = Base64.getUrlEncoder()
@@ -276,11 +300,10 @@ public class ContactService {
         contact.setConsentRequestedAt(LocalDateTime.now());
     }
 
+    // Send consent SMS and email
     private void sendConsentSms(User user, Contact contact) {
 
         String link = frontendUrl + "/consent/" + contact.getConsentToken();
-
-        System.out.println("CONSENT LINK: " + link);
 
         String message = user.getName()
                 + " added you as a trusted contact on Women's Safety Companion. "
@@ -288,32 +311,40 @@ public class ContactService {
                 + "Accept or decline here: "
                 + link;
 
+        // Send consent email if an email address is available
         if (contact.getEmail() != null && !contact.getEmail().isBlank()) {
+
             try {
+
                 emailService.send(
                         contact.getEmail().trim(),
                         "Trusted contact request from " + user.getName(),
                         "Hello " + contact.getName() + ",\n\n"
                                 + message
                                 + "\n\nIf you do not know this person, "
-                                + "you can ignore this message.");
+                                + "you can ignore this message."
+                );
 
                 System.out.println(
                         "Consent email sent to " + contact.getEmail());
 
             } catch (Exception e) {
+
                 System.err.println(
                         "Consent email failed: " + e.getMessage());
             }
         }
 
+        // Send consent SMS using TextBee
         try {
+
             textBeeService.sendSms(contact.getPhone(), message);
 
             System.out.println(
                     "Consent SMS request sent to " + contact.getPhone());
 
         } catch (Exception e) {
+
             System.err.println(
                     "Consent SMS failed: " + e.getMessage());
         }
