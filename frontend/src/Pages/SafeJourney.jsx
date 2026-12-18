@@ -34,7 +34,6 @@ function SafeJourney() {
 
   const [loading, setLoading] = useState(false)
   const [trackingActive, setTrackingActive] = useState(false)
-  const [trackingToken, setTrackingToken] = useState('')
   const [trackingUrl, setTrackingUrl] = useState('')
   const [lastLocation, setLastLocation] = useState(null)
 
@@ -177,7 +176,6 @@ function SafeJourney() {
         throw new Error('Tracking token was not received.')
       }
 
-      setTrackingToken(token)
       setTrackingUrl(url || '')
       setTrackingActive(true)
 
@@ -222,7 +220,6 @@ function SafeJourney() {
       console.error('TRACKING ERROR:', err)
 
       setTrackingActive(false)
-      setTrackingToken('')
       setTrackingUrl('')
 
       setError(
@@ -245,7 +242,6 @@ function SafeJourney() {
       await api.post('/tracking/stop')
 
       setTrackingActive(false)
-      setTrackingToken('')
       setTrackingUrl('')
       setLastLocation(null)
 
@@ -283,7 +279,6 @@ function SafeJourney() {
       setJourneyStarted(false)
       setJourneyDetails(null)
       setTrackingActive(false)
-      setTrackingToken('')
       setTrackingUrl('')
       setLastLocation(null)
 
@@ -326,7 +321,6 @@ function SafeJourney() {
       setJourneyStarted(false)
       setJourneyDetails(null)
       setTrackingActive(false)
-      setTrackingToken('')
       setTrackingUrl('')
       setLastLocation(null)
 
@@ -387,17 +381,17 @@ function SafeJourney() {
     <AppShell active="journey" wide>
 
       {/* PAGE HEADING */}
-      <div className="mb-7">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E7EED5] text-[#6B7A3A]">
-            <Route size={25} />
+      <div className="mb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E7EED5] text-[#6B7A3A]">
+            <Route size={20} />
           </div>
 
           <div>
-            <h1 className="text-3xl font-bold text-[#2C2A1E]">
+            <h1 className="text-2xl font-bold text-[#2C2A1E]">
               Safe Journey
             </h1>
-            <p className="text-sm text-[#77745F]">
+            <p className="text-xs text-[#77745F]">
               Plan your trip and stay connected.
             </p>
           </div>
@@ -405,36 +399,34 @@ function SafeJourney() {
       </div>
 
       {/* HERO */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#E7E3D2]">
-        <div className="flex flex-col items-center justify-between gap-8 px-6 py-10 md:flex-row md:px-10 md:py-14">
+      <section className="relative mb-5 overflow-hidden rounded-2xl bg-[#E7E3D2]">
+        <div className="flex flex-col items-center justify-between gap-5 px-5 py-5 md:flex-row md:px-7 md:py-6">
 
           <div className="max-w-2xl">
 
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#6B7A3A]">
-              <Heart size={15} />
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-[#6B7A3A]">
+              <Heart size={13} />
               TRAVEL WITH CONFIDENCE
             </div>
 
-            <h2 className="text-4xl font-bold leading-tight text-[#2C2A1E] md:text-5xl">
-              Your Journey.
-              <br />
-              <span className="text-[#8D9D4F]">Your Safety.</span>
+            <h2 className="text-2xl font-bold leading-tight text-[#2C2A1E] md:text-3xl">
+              Your Journey. <span className="text-[#8D9D4F]">Your Safety.</span>
             </h2>
 
-            <p className="mt-5 max-w-xl text-base leading-7 text-[#68654F]">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#68654F]">
               Plan your trip, keep your journey details ready and make every
               journey a safer one with SafeHer.
             </p>
 
-            <div className="mt-6 flex items-center gap-3 text-sm font-medium text-[#6B7A3A]">
-              <ShieldCheck size={20} />
+            <div className="mt-3 flex items-center gap-2 text-xs font-medium text-[#6B7A3A]">
+              <ShieldCheck size={16} />
               Your safety matters at every step.
             </div>
 
           </div>
 
-          <div className="flex h-40 w-40 shrink-0 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-xl md:h-52 md:w-52">
-            <Navigation size={85} strokeWidth={1.3} />
+          <div className="hidden md:flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-lg">
+            <Navigation size={52} strokeWidth={1.4} />
           </div>
 
         </div>

@@ -1,3 +1,4 @@
+
 package com.WomensSafety.womens_safety.security;
 
 import java.io.IOException;
@@ -26,8 +27,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtService jwtService,
-                         UserRepository userRepository) {
+    public JwtAuthFilter(
+            JwtService jwtService,
+            UserRepository userRepository) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
     }
@@ -58,8 +60,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                     Long userId = Long.valueOf(subject);
 
-                    // Load the real User so controllers can do:
-                    // (User) authentication.getPrincipal()
                     User user = userRepository.findById(userId)
                             .orElse(null);
 
@@ -69,8 +69,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                 new UsernamePasswordAuthenticationToken(
                                         user,
                                         null,
-                                        List.of(new SimpleGrantedAuthority(
-                                                user.getRole().name()))
+                                        List.of(
+                                                new SimpleGrantedAuthority(
+                                                        user.getRole().name())
+                                        )
                                 );
 
                         SecurityContextHolder.getContext()
@@ -79,7 +81,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 }
 
             } catch (JwtException | IllegalArgumentException e) {
+
                 System.out.println("JWT rejected: " + e.getMessage());
+
                 SecurityContextHolder.clearContext();
             }
         }

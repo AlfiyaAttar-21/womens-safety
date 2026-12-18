@@ -53,7 +53,6 @@ function Login() {
 
   useEffect(() => {
     if (window.google?.accounts?.oauth2) {
-      setGoogleReady(true)
       return
     }
 

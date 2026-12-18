@@ -22,33 +22,37 @@ public class TextBeeService {
     private final String deviceId;
 
     public TextBeeService(
-            @Value("${textbee.api.url}") String apiUrl,
-            @Value("${textbee.api.key}") String apiKey,
-            @Value("${textbee.device.id}") String deviceId) {
+            @Value("${textbee.api.url:https://api.textbee.dev/api/v1}") String apiUrl,
+            @Value("${textbee.api.key:}") String apiKey,
+            @Value("${textbee.device.id:}") String deviceId) {
 
-        if (apiUrl == null || apiUrl.isBlank()) {
-            throw new IllegalArgumentException("TextBee API URL is missing");
-        }
-
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalArgumentException("TextBee API key is missing");
-        }
-
-        if (deviceId == null || deviceId.isBlank()) {
-            throw new IllegalArgumentException("TextBee device ID is missing");
-        }
+        String cleanUrl = (apiUrl == null || apiUrl.isBlank())
+                ? "https://api.textbee.dev/api/v1"
+                : apiUrl.trim().replaceAll("/+$", "");
 
         this.restClient = RestClient.builder()
-                .baseUrl(apiUrl.trim().replaceAll("/+$", ""))
+                .baseUrl(cleanUrl)
                 .build();
 
-        this.apiKey = apiKey.trim();
-        this.deviceId = deviceId.trim();
+        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.deviceId = deviceId == null ? "" : deviceId.trim();
 
-        System.out.println("TextBee service initialized successfully.");
+        if (this.apiKey.isBlank() || this.deviceId.isBlank()) {
+            System.out.println("TextBee service initialized without API key or device ID; SMS sending will fail until configured.");
+        } else {
+            System.out.println("TextBee service initialized successfully.");
+        }
     }
 
     public void sendSms(String phoneNumber, String message) {
+
+        if (apiKey.isBlank()) {
+            throw new IllegalStateException("TextBee API key is missing");
+        }
+
+        if (deviceId.isBlank()) {
+            throw new IllegalStateException("TextBee device ID is missing");
+        }
 
         if (phoneNumber == null || phoneNumber.isBlank()) {
             throw new IllegalArgumentException(

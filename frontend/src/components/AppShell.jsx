@@ -57,14 +57,14 @@ export default function AppShell({
   const linkStyle = (id) => ({
     display: 'flex',
     alignItems: 'center',
-    gap: '13px',
-    minHeight: '47px',
-    padding: '0 15px',
-    marginBottom: '7px',
-    borderRadius: '12px',
+    gap: '11px',
+    minHeight: '40px',
+    padding: '0 13px',
+    marginBottom: '4px',
+    borderRadius: '10px',
     textDecoration: 'none',
     fontFamily: "'Source Serif 4', serif",
-    fontSize: '15px',
+    fontSize: '14px',
     color: active === id ? olive : '#68634f',
     background: active === id ? activeBg : 'transparent',
     fontWeight: active === id ? 700 : 400
@@ -84,46 +84,47 @@ export default function AppShell({
         top: 0,
         left: 0,
         bottom: 0,
-        width: '252px',
+        width: '228px',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
-        padding: '24px 16px',
+        padding: '18px 14px',
         background: sidebarBg,
         borderRight: `1px solid ${border}`,
-        zIndex: 1200
+        zIndex: 1200,
+        overflowY: 'auto'
       }}>
 
         {/* Logo */}
         <a href="/dashboard" style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '11px',
-          padding: '0 8px',
-          marginBottom: '46px',
+          gap: '10px',
+          padding: '0 6px',
+          marginBottom: '26px',
           color: dark,
           textDecoration: 'none',
           fontFamily: "'Merriweather', serif",
-          fontSize: '22px',
+          fontSize: '20px',
           fontWeight: 900
         }}>
           <span style={{
-            width: '41px',
-            height: '41px',
+            width: '36px',
+            height: '36px',
             display: 'grid',
             placeItems: 'center',
-            borderRadius: '13px',
+            borderRadius: '11px',
             background: '#8d9d4f',
             color: '#ffffff'
           }}>
-            <Shield size={22} />
+            <Shield size={19} />
           </span>
           Safe<span style={{ color: olive }}>Her</span>
         </a>
 
         <div style={{
-          paddingLeft: '11px',
-          marginBottom: '17px',
+          paddingLeft: '10px',
+          marginBottom: '10px',
           color: '#81785e',
           fontSize: '11px',
           fontWeight: 700,
@@ -136,7 +137,7 @@ export default function AppShell({
         <nav style={{ flex: 1 }}>
           {nav.map(({ id, label, href, icon: Icon }) => (
             <a key={id} href={href} style={linkStyle(id)}>
-              <Icon size={19} />
+              <Icon size={17} />
               {label}
             </a>
           ))}
@@ -145,12 +146,12 @@ export default function AppShell({
         {/* Bottom Navigation */}
         <div style={{
           borderTop: `1px solid ${border}`,
-          marginLeft: '-16px',
-          marginRight: '-16px',
-          padding: '20px 16px 0'
+          marginLeft: '-14px',
+          marginRight: '-14px',
+          padding: '12px 14px 0'
         }}>
           <a href="/my-profile" style={linkStyle('profile')}>
-            <Settings size={19} />
+            <Settings size={17} />
             My Profile
           </a>
 
@@ -160,20 +161,20 @@ export default function AppShell({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '13px',
+              gap: '11px',
               width: '100%',
-              minHeight: '44px',
-              padding: '0 15px',
+              minHeight: '38px',
+              padding: '0 13px',
               border: 'none',
               background: 'transparent',
               color: '#e52424',
               fontFamily: "'Source Serif 4', serif",
-              fontSize: '15px',
+              fontSize: '14px',
               cursor: 'pointer',
               textAlign: 'left'
             }}
           >
-            <LogOut size={19} />
+            <LogOut size={17} />
             Logout
           </button>
         </div>
@@ -182,7 +183,7 @@ export default function AppShell({
       {/* Dashboard Content */}
       <main style={{
         minHeight: '100vh',
-        marginLeft: '252px',
+        marginLeft: '228px',
         background: cream
       }}>
         <div style={{
@@ -190,7 +191,7 @@ export default function AppShell({
           maxWidth: wide ? '1200px' : '1050px',
           boxSizing: 'border-box',
           margin: '0 auto',
-          padding: '30px 31px'
+          padding: '18px 26px'
         }}>
           {children}
         </div>

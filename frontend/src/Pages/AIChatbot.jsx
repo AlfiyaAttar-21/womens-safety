@@ -140,17 +140,17 @@ function AIChatbot() {
   return (
     <AppShell active="ai">
 
-      <div className="min-h-screen bg-[#FAF8F2] px-4 py-6 text-[#2C2A1E] md:px-8 md:py-9">
+      <div className="bg-[#FAF8F2] text-[#2C2A1E]">
 
         <div className="mx-auto max-w-6xl">
 
           {/* PAGE HEADER */}
-          <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
 
             <div>
 
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#D9CFB0] bg-[#F0EAD6] px-4 py-2 text-xs font-bold tracking-wider text-[#6B7A3A]">
-                <Sparkles size={15} />
+              <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-[#D9CFB0] bg-[#F0EAD6] px-3 py-1 text-[11px] font-bold tracking-wider text-[#6B7A3A]">
+                <Sparkles size={13} />
                 YOUR PERSONAL SAFETY COMPANION
               </div>
 
@@ -161,7 +161,7 @@ function AIChatbot() {
 
             </div>
 
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8D0A9] bg-[#E8ECD9] px-4 py-2.5 text-sm font-semibold text-[#6B7A3A]">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8D0A9] bg-[#E8ECD9] px-3.5 py-1.5 text-xs font-semibold text-[#6B7A3A]">
               <span className="h-2 w-2 rounded-full bg-[#8D9D4F]" />
               AI Assistant
             </div>
@@ -169,23 +169,23 @@ function AIChatbot() {
           </div>
 
           {/* CHAT CARD */}
-          <section className="overflow-hidden rounded-3xl border border-[#D9CFB0] bg-white shadow-sm">
+          <section className="overflow-hidden rounded-2xl border border-[#D9CFB0] bg-white shadow-sm">
 
             {/* CHAT HEADER */}
-            <div className="flex items-center justify-between border-b border-[#E9E2D0] bg-[#F7F4E9] px-5 py-5 md:px-7">
+            <div className="flex items-center justify-between border-b border-[#E9E2D0] bg-[#F7F4E9] px-5 py-3.5">
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
 
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8D9D4F] text-white shadow-sm">
-                  <Bot size={26} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#8D9D4F] text-white shadow-sm">
+                  <Bot size={21} />
                 </div>
 
                 <div>
-                  <h2 className="font-bold text-[#2C2A1E]">
+                  <h2 className="text-sm font-bold text-[#2C2A1E]">
                     SafeHer Assistant
                   </h2>
 
-                  <p className="mt-1 flex items-center gap-2 text-xs text-[#85806E]">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#85806E]">
                     <span className="h-2 w-2 rounded-full bg-[#8D9D4F]" />
                     Ready to help you
                   </p>
@@ -198,9 +198,9 @@ function AIChatbot() {
                 onClick={clearChat}
                 disabled={isTyping}
                 title="Clear conversation"
-                className="flex items-center gap-2 rounded-xl border border-[#D9CFB0] bg-white px-3 py-2.5 text-sm font-semibold text-[#766D50] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-xl border border-[#D9CFB0] bg-white px-3 py-2 text-xs font-semibold text-[#766D50] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
               >
-                <Trash2 size={17} />
+                <Trash2 size={15} />
                 <span className="hidden sm:inline">Clear chat</span>
               </button>
 
@@ -208,7 +208,7 @@ function AIChatbot() {
 
             {/* CHAT BODY */}
             <div
-              className="min-h-[350px] max-h-[540px] space-y-6 overflow-y-auto bg-[#FCFBF7] px-4 py-6 md:px-7"
+              className="min-h-[260px] max-h-[380px] space-y-4 overflow-y-auto bg-[#FCFBF7] px-4 py-4 md:px-6"
               aria-live="polite"
             >
 

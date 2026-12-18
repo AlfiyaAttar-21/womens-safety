@@ -1,0 +1,490 @@
+1. Basic HTML Interview Questions
+Q1. What is HTML?
+Answer: HTML stands for HyperText Markup Language. It is used to create the structure of web pages. It defines elements such as headings, paragraphs, images, links, tables and forms.
+
+Cross-questions:
+- Is HTML a programming language?
+  
+  No, HTML is a markup language because it defines the structure of content, but it does not perform programming logic.
+- What is the latest version of HTML?
+  
+  HTML5 is the major modern version commonly referred to in web development.
+- Who developed HTML?
+  
+  Tim Berners-Lee.
+Q2. What is the difference between HTML and HTML5?
+Answer: HTML5 introduced new features such as semantic elements, audio, video, canvas and improved form input types.
+HTML (older versions)	HTML5
+Limited semantic elements	Supports semantic elements
+External plugins often needed for media	Supports audio and video
+Limited form input types	New input types
+No native canvas element	Supports canvas
+
+Cross-question: Name some HTML5 semantic tags.
+Answer: header, footer, nav, section, article, main, and aside.
+
+Q3. What is an HTML element?
+Answer: An HTML element consists of an opening tag, content and a closing tag.
+
+Cross-question: What is the difference between an element and a tag?
+- Tag: <p> or </p>
+- Element: <p>This is a paragraph</p>
+
+Q4. What is the difference between block-level and inline elements?
+Answer:
+- Block elements occupy the available width and start on a new line.
+- Inline elements occupy only the space required by their content.
+Block elements	Inline elements
+<div>	<span>
+<p>	<a>
+<h1>	<strong>
+<section>	<em>
+
+Cross-question: Is div a block element or inline element?
+Answer: div is a block-level element.
+
+Q5. What is the difference between div and span?
+Answer:
+- div is a block-level container.
+- span is an inline container.
+
+Cross-question: When do you use span?
+Answer: When I want to style or target a small part of text without starting a new line.
+
+Q6. What are HTML attributes?
+Answer: Attributes provide additional information about HTML elements.
+
+
+Cross-questions:
+- What is the difference between an attribute and an element?
+- What is the use of the id attribute?
+- Can multiple elements have the same class?
+Answers:
+- An attribute provides additional information about an element.
+- id uniquely identifies an element within a page.
+- Yes, multiple elements can share the same class.
+
+Q7. What is the difference between id and class?
+id	                          class
+Should be unique on a page	Can be reused
+Selected using # in CSS	      Selected using . in CSS
+Example: id="header"	    Example: class="box"
+
+Cross-question: Can one HTML element have multiple classes?
+Answer: Yes.
+<div class="box active highlight"></div>
+
+
+
+2. HTML Forms and Input Questions
+Q8. What is an HTML form?
+Answer: An HTML form is used to collect user information, such as name, email, password and phone number.
+
+
+Cross-questions:
+- What is the use of the form tag?
+- What is the difference between GET and POST?
+- What is the use of the action attribute?
+Answers:
+- <form> collects and submits user data.
+- GET sends data in the URL, while POST sends data in the request body.
+- action specifies where the form data should be submitted.
+
+Q9. What are different types of input fields?
+Answer:
+Some common HTML input types are:
+<input type="text">
+<input type="password">
+<input type="email">
+<input type="number">
+<input type="date">
+<input type="radio">
+<input type="checkbox">
+<input type="file">
+<input type="submit">
+
+
+Cross-question: What is the difference between radio button and checkbox?
+- Radio button: Select one option from a group.
+- Checkbox: Select multiple options.
+
+Q10. What is the difference between placeholder and value?
+Answer:
+- placeholder displays a hint inside the input field.
+- value sets the actual initial value of the input field.
+<input type="text" placeholder="Enter Name">
+
+<input type="text" value="Alfiya">
+
+
+Q11. What is the required attribute?
+Answer: The required attribute makes an input field mandatory before submitting the form.
+<input type="email" required>
+
+
+Cross-question: Is required validation handled by HTML?
+Answer: Yes, HTML provides built-in form validation, but backend validation is also necessary.
+
+Q12. What is the difference between GET and POST?
+GET	POST
+Retrieves data	Submits data
+Data appears in URL	Data is sent in request body
+Can be cached	Generally not cached by default
+Suitable for fetching data	Suitable for submitting data
+
+Cross-question: Is POST more secure than GET?
+Answer: Not automatically. HTTPS is required to protect data in transit. POST keeps submitted data out of the URL, but does not itself encrypt it.
+
+3. HTML5 Important Questions
+Q13. What are semantic elements?
+Answer: Semantic elements clearly describe their meaning to browsers and developers.
+
+Examples:
+- <header> – Header section
+- <footer> – Footer section
+- <nav> – Navigation links
+- <article> – Independent content
+- <section> – Related content section
+- <main> – Main page content
+Cross-question: Why do we use semantic tags?
+
+Answer:
+1. Improves code readability.
+2. Helps search engines understand page structure.
+3. Improves accessibility.
+Q14. What is the difference between HTML and XML?
+Answer:
+HTML	                                     XML
+Displays and structures web content	Stores and transports data
+Predefined tags	                        Custom tags
+Some closing tags can be optional	Every element must be properly closed
+Not case-sensitive for tag names	Case-sensitive
+
+Q15. What is the difference between localStorage and sessionStorage?
+Answer: Both are browser storage mechanisms used to store data in key-value format.
+localStorage	                          sessionStorage
+Data remains after browser restart	Data lasts for the page session
+No automatic expiry	                Cleared when the tab session ends
+Larger persistence period	        Temporary storage
+
+Cross-question: Which one is used to store data permanently?
+Answer: localStorage stores data persistently until it is cleared.
+
+Q16. What is the use of audio and video tags?
+Answer: HTML5 provides audio and video tags to play media without requiring external plugins.
+<audio controls>
+    <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<video controls width="400">
+    <source src="video.mp4" type="video/mp4">
+</video>
+
+
+Q17. What is the difference between iframe and image tag?
+Answer:
+- <img> displays an image.
+- <iframe> embeds another HTML page or external content inside the current page.
+
+Q18. What is the use of the alt attribute?
+Answer: The alt attribute provides alternative text for an image. It helps screen readers and displays text when an image cannot load.
+<img src="student.jpg" alt="Student studying">
+
+
+Cross-question: Is alt important for SEO?
+Answer: Yes, descriptive alternative text helps search engines understand images and improves accessibility.
+
+4. Advanced HTML Interview Questions
+Q19. What is the difference between defer and async?
+Answer: Both attributes load external JavaScript files without blocking HTML parsing during the download.
+async	                                 defer
+Executes as soon as downloaded	       Executes after HTML parsing
+Execution order is not guaranteed	Preserves document order
+Useful for independent scripts	      Useful when scripts depend on DOM
+
+Q20. What is the DOM?
+Answer: DOM stands for Document Object Model. It represents an HTML document as a tree of objects. JavaScript can access and modify HTML elements using the DOM.
+
+Cross-question: Can JavaScript change HTML content?
+
+Answer: Yes.
+document.getElementById("demo").innerHTML = "Hello";
+
+
+Q21. What is the difference between readonly and disabled?
+readonly	disabled
+Cannot edit the value	Cannot interact with the field
+Value is submitted with form	Value is not submitted
+Can generally receive focus	Cannot receive focus
+
+Q22. What is the use of meta tags?
+Answer: Meta tags provide information about an HTML document, such as character encoding, page description and viewport settings.
+
+Example:
+<meta charset="UTF-8">
+<meta name="description" content="My website">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+Q23. What is the difference between strong and b tags?
+Answer:
+- <b> makes text visually bold.
+- <strong> indicates that text has strong importance, usually displayed in bold.
+
+Q24. What is the difference between em and i tags?
+Answer:
+- <i> displays text in italic style.
+- <em> gives text emphasis, usually displayed in italic style.
+
+Q25. What is the use of the label tag?
+Answer: The label tag defines a label for an input field. It improves accessibility and allows users to focus the input by clicking its label.
+<label for="username">Username:</label>
+<input type="text" id="username">
+
+====================================================================================================
+Round 1: Basic CSS Questions
+1. What is CSS?
+
+CSS stands for Cascading Style Sheets. It is used to style and design HTML web pages by adding colors, fonts, spacing, layouts and backgrounds.
+
+2. Why do we use CSS?
+
+We use CSS to make web pages attractive, responsive and user-friendly. It separates the design from the HTML structure.
+
+3. Is CSS a programming language?
+
+No, CSS is not a programming language because it does not contain programming logic. It is a stylesheet language used to style web pages.
+
+4. What are the three types of CSS?
+1. Inline CSS – Written inside the HTML element using the style attribute.
+2. Internal CSS – Written inside the style tag in the HTML file.
+3. External CSS – Written in a separate .css file and connected using the link tag.
+Example:
+<!-- Inline CSS -->
+<h1 style="color: red;">Hello</h1>
+
+<!-- Internal CSS -->
+<style>
+  h1 {
+    color: blue;
+  }
+</style>
+
+<!-- External CSS -->
+<link rel="stylesheet" href="style.css">
+
+
+5. Which type of CSS is best?
+
+External CSS is best for large projects because it keeps HTML and CSS separate, improves code organization and allows us to reuse styles across multiple pages.
+
+6. What is a CSS selector?
+
+A CSS selector is used to select HTML elements that we want to style.
+
+Example:
+h1 {
+  color: red;
+}
+
+.heading {
+  color: blue;
+}
+
+#title {
+  color: green;
+}
+
+
+7. What are the different types of CSS selectors?
+- Element selector
+- Class selector
+- ID selector
+- Universal selector
+- Group selector
+- Attribute selector
+- Pseudo-class selector
+- Pseudo-element selector
+8. What is the difference between class and ID?
+Class	ID
+Uses . symbol	Uses # symbol
+Can be used multiple times	Should be unique in a page
+One element can have multiple classes	An element should have one ID
+
+Cross-question: Can we use the same class for multiple elements?
+
+Yes, we can use the same class for multiple HTML elements to apply the same styling.
+
+9. What is the CSS Box Model?
+
+The CSS Box Model describes how every HTML element is represented as a rectangular box. It consists of four parts:
+1. Content
+2. Padding
+3. Border
+4. Margin
+
+
+
+
+
+
+
+
+euron.one
+
+
+10. What is the difference between margin and padding?
+- Margin creates space outside the element's border.
+- Padding creates space between the content and the border.
+Cross-question: Can margin have a negative value?
+
+Yes, margin can have negative values, but padding cannot.
+Round 2: Intermediate CSS Questions
+11. What is Flexbox in CSS?
+
+Flexbox is a CSS layout system used to arrange elements in a row or column. It helps us align and distribute elements easily.
+
+12. What is CSS Grid?
+
+CSS Grid is a two-dimensional layout system used to arrange elements in rows and columns.
+
+13. Difference between Flexbox and Grid?
+Flexbox	Grid
+One-dimensional layout	Two-dimensional layout
+Works with row or column	Works with rows and columns
+Used for navigation bars	Used for complete page layouts
+
+14. What is the difference between relative, absolute and fixed positioning?
+- Relative: Positions an element relative to its normal position.
+- Absolute: Positions an element relative to its nearest positioned ancestor.
+- Fixed: Positions an element relative to the browser viewport and it stays in place while scrolling.
+15. What is z-index?
+
+Z-index controls the stacking order of elements. An element with a higher z-index generally appears in front of an element with a lower z-index when they overlap in the same stacking context.
+
+16. What is the difference between display: none and visibility: hidden?
+- display: none hides the element and removes its layout space.
+- visibility: hidden hides the element but keeps its layout space.
+17. What are pseudo-classes in CSS?
+
+Pseudo-classes are used to define the special state of an HTML element.
+
+Example:
+button:hover {
+  background-color: blue;
+}
+
+
+Here, :hover applies styling when the mouse moves over the button.
+
+18. What are pseudo-elements in CSS?
+
+Pseudo-elements are used to style a specific part of an HTML element.
+
+Example:
+p::first-letter {
+  color: red;
+}
+
+
+19. Difference between block, inline and inline-block?
+Block	Inline	Inline-block
+Starts on a new line	Does not start on a new line	Does not start on a new line
+Takes available width by default	Takes content width	Takes content width
+Supports width and height	Width and height generally don't apply	Supports width and height
+
+20. What is CSS specificity?
+
+CSS specificity is a set of rules used by browsers to decide which CSS style should be applied when multiple rules target the same element.
+
+General priority:
+1. Inline styles
+2. ID selectors
+3. Class, attribute and pseudo-class selectors
+4. Element and pseudo-element selectors
+The !important declaration can override normal declarations, subject to the CSS cascade rules.
+Round 3: Responsive Design Questions
+21. What is responsive web design?
+
+Responsive web design means creating websites that automatically adjust their layout according to different screen sizes, such as mobile, tablet and desktop.
+
+22. What are media queries?
+
+Media queries are used to apply different CSS styles based on screen size or device conditions.
+
+Example:
+@media (max-width: 600px) {
+  body {
+    background-color: lightblue;
+  }
+}
+
+
+23. What is the difference between px, %, em and rem?
+Unit	Meaning
+px	Fixed CSS pixel unit
+%	Relative to a relevant parent or containing size
+em	Relative to the element's font size (for font-size, relative to parent)
+rem	Relative to the root element's font size
+
+24. What is the difference between transition and animation?
+- Transition smoothly changes a CSS property between states.
+- Animation allows multiple stages of movement or styling using keyframes.
+25. What is the difference between min-width and max-width?
+- min-width sets the minimum width an element can have.
+- max-width sets the maximum width an element can have.
+26. What is overflow in CSS?
+
+Overflow controls what happens when content is larger than its container.
+
+Common values:
+- visible
+- hidden
+- scroll
+- auto
+27. What is !important in CSS?
+
+!important gives a CSS declaration higher priority than normal declarations in the cascade.
+
+Example:
+p {
+  color: red !important;
+}
+
+
+It should be avoided unless necessary because it makes CSS harder to maintain.
+
+28. What is inheritance in CSS?
+
+Inheritance means some CSS properties, such as color and font-family, can pass from a parent element to its child elements.
+
+29. Difference between opacity and visibility?
+- Opacity controls the transparency of an element.
+- Visibility controls whether an element is visible or hidden.
+30. How do you center a div horizontally and vertically?
+
+We can use Flexbox.
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+
+- justify-content centers horizontally in the default row direction.
+- align-items centers vertically in the default row direction.
+
+Round 4: Important CSS Cross-Questions
+These are additional questions interviewers can ask to check your practical knowledge.
+Main question	Cross-question
+What is Flexbox?	What is justify-content?
+What is Grid?	What is grid-template-columns?
+What is z-index?	Can z-index work without positioning?
+What is padding?	Does padding affect the total width?
+What is margin?	What is margin collapsing?
+What is responsive design?	How do you make a website mobile-friendly?
+What is a pseudo-class?	Difference between :hover and :focus?
+What is a selector?	What is the universal selector?
+What is positioning?	What is position: sticky?
+What is animation?	What is @keyframes?

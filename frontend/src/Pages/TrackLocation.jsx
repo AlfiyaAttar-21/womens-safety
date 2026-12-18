@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet'
 import { Shield, MapPin, Clock } from 'lucide-react'
 import api from '../services/api'
 import 'leaflet/dist/leaflet.css'
+
+function RecenterMap({ latitude, longitude }) {
+  const map = useMap()
+
+  useEffect(() => {
+    map.setView([latitude, longitude])
+  }, [map, latitude, longitude])
+
+  return null
+}
 
 function TrackLocation() {
   const [location, setLocation] = useState(null)
@@ -10,17 +20,20 @@ function TrackLocation() {
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState('')
 
-  const pathParts = window.location.pathname.split('/')
-  const token = pathParts[pathParts.length - 1]
+  const pathParts = window.location.pathname.split('/').filter(Boolean)
+  const token = pathParts[pathParts.length - 1] || ''
 
   useEffect(() => {
     let isMounted = true
 
     const fetchLocation = async () => {
       try {
-        const response = await api.get(
-          `/tracking/public/${token}`
-        )
+        let response
+        try {
+          response = await api.get(`/tracking/public/${token}`)
+        } catch {
+          response = await api.get(`/sos/track/${token}`)
+        }
 
         if (!isMounted) return
 
@@ -130,6 +143,11 @@ return (
               >
                 <Popup>SafeHer user location</Popup>
               </CircleMarker>
+
+              <RecenterMap
+                latitude={location.latitude}
+                longitude={location.longitude}
+              />
             </MapContainer>
           </section>
         )}

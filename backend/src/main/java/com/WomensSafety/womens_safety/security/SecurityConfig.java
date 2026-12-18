@@ -1,3 +1,4 @@
+
 package com.WomensSafety.womens_safety.security;
 
 import java.util.List;
@@ -38,22 +39,27 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-            "http://localhost:5173"
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:10000",
+                "http://127.0.0.1:10000",
+                "https://womens-safety-1-zlzi.onrender.com"
         ));
 
         config.setAllowedMethods(List.of(
-            "GET", "POST", "PUT", "PATCH",
-            "DELETE", "OPTIONS"
+                "GET", "POST", "PUT", "PATCH",
+                "DELETE", "OPTIONS"
         ));
 
         config.setAllowedHeaders(List.of(
-            "Authorization", "Content-Type"
+                "Authorization",
+                "Content-Type"
         ));
 
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+                new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", config);
 
@@ -86,20 +92,20 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // React frontend and static files
                 .requestMatchers(
                     "/",
                     "/index.html",
                     "/assets/**",
                     "/favicon.ico",
                     "/favicon.svg",
+                    "/icons.svg",
                     "/vite.svg"
                 ).permitAll()
 
-                // CORS preflight
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(
+                    HttpMethod.OPTIONS, "/**"
+                ).permitAll()
 
-                // React frontend pages
                 .requestMatchers(
                     "/login",
                     "/register",
@@ -116,22 +122,20 @@ public class SecurityConfig {
                     "/track/**"
                 ).permitAll()
 
-                // Public authentication APIs
                 .requestMatchers(
                     "/api/users/register",
                     "/api/users/verify-otp",
                     "/api/users/resend-otp",
                     "/api/users/login",
+                    "/api/users/google-login",
                     "/api/users/forgot-password",
                     "/api/users/reset-password"
                 ).permitAll()
 
-                // Consent APIs
                 .requestMatchers(
                     "/api/contacts/consent/**"
                 ).permitAll()
 
-                // Public tracking APIs
                 .requestMatchers(
                     "/api/sos/track/**",
                     "/api/journeys/track/**",
@@ -139,7 +143,6 @@ public class SecurityConfig {
                     "/api/tracking/public/**"
                 ).permitAll()
 
-                // Other APIs require JWT
                 .anyRequest().authenticated()
             )
 

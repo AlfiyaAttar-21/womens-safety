@@ -175,50 +175,50 @@ function TrustedContacts() {
     <AppShell active="contacts" wide>
 
       {/* HERO */}
-      <section className="max-w-7xl mx-auto pt-2">
-        <div className="bg-gradient-to-r from-[#6b7a3a] to-[#8d9d4f] rounded-2xl p-7 md:p-10 text-white relative overflow-hidden">
+      <section className="max-w-7xl mx-auto">
+        <div className="bg-gradient-to-r from-[#6b7a3a] to-[#8d9d4f] rounded-2xl p-5 md:p-6 text-white relative overflow-hidden">
 
           <div className="relative z-10 max-w-2xl">
-            <div className="flex items-center gap-2 text-[#f0ead6] text-sm font-semibold mb-4">
-              <Heart size={17} />
+            <div className="flex items-center gap-2 text-[#f0ead6] text-xs font-semibold mb-2">
+              <Heart size={15} />
               YOUR SAFETY CIRCLE
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">
               Trusted Contacts
             </h1>
 
-            <p className="text-[#f5f0e0] text-base md:text-lg leading-relaxed">
+            <p className="text-[#f5f0e0] text-sm md:text-base leading-relaxed">
               Your safety starts with people you trust.
               Add your loved ones who can support you during an emergency.
             </p>
 
-            <div className="flex items-center gap-2 mt-6 text-sm text-[#f0ead6]">
-              <ShieldCheck size={19} />
+            <div className="flex items-center gap-2 mt-3 text-xs text-[#f0ead6]">
+              <ShieldCheck size={16} />
               <span>Your trusted people, always close to you.</span>
             </div>
           </div>
 
-          <div className="hidden md:flex absolute right-16 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-white/10 items-center justify-center">
-            <Users size={85} className="text-white/50" strokeWidth={1.3} />
-            <Heart size={28} className="absolute bottom-9 right-9 text-white" />
+          <div className="hidden md:flex absolute right-12 top-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-white/10 items-center justify-center">
+            <Users size={56} className="text-white/50" strokeWidth={1.3} />
+            <Heart size={20} className="absolute bottom-6 right-6 text-white" />
           </div>
 
           <ShieldCheck
-            size={190}
-            className="absolute -right-5 -bottom-10 text-white opacity-[0.07]"
+            size={130}
+            className="absolute -right-4 -bottom-6 text-white opacity-[0.07]"
           />
         </div>
       </section>
 
       {/* MAIN */}
-      <main className="max-w-7xl mx-auto py-9">
+      <main className="max-w-7xl mx-auto py-5">
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-7">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
           {/* CONTACT FORM */}
           <section className="lg:col-span-2">
-            <div className="bg-white rounded-2xl border border-[#d9cfb0] shadow-sm p-6 md:p-7">
+            <div className="bg-white rounded-2xl border border-[#d9cfb0] shadow-sm p-5">
 
               <div className="flex items-center gap-4 mb-7">
                 <div className="bg-[#f0ead6] text-[#6b7a3a] p-3 rounded-xl">

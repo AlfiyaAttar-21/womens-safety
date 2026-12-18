@@ -68,60 +68,55 @@ function RiskMap() {
 
   return (
     <AppShell active="map" wide>
-      <div className="min-h-screen bg-[#FAF8F2] text-[#2C2A1E]">
+      <div className="bg-[#FAF8F2] text-[#2C2A1E]">
 
         {/* HERO SECTION */}
-        <section className="relative overflow-hidden bg-[#EAE5D3]">
+        <section className="relative overflow-hidden rounded-2xl bg-[#EAE5D3]">
 
-          <div className="absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#D5DDBB]/60 blur-3xl" />
+          <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#D5DDBB]/60 blur-3xl" />
 
-          <div className="absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-[#D9CFB0]/50 blur-3xl" />
+          <div className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#D9CFB0]/50 blur-3xl" />
 
-          <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-10 px-5 py-14 md:flex-row md:py-20">
+          <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-6 md:flex-row md:py-7">
 
             <div className="max-w-2xl">
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8D0A9] bg-white/70 px-4 py-2 text-xs font-bold tracking-wider text-[#6B7A3A]">
-                <MapPin size={15} />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8D0A9] bg-white/70 px-3 py-1 text-[11px] font-bold tracking-wider text-[#6B7A3A]">
+                <MapPin size={13} />
                 STAY AWARE. STAY SAFE.
               </span>
 
-              <h1 className="mt-6 text-4xl font-extrabold leading-tight text-[#2C2A1E] sm:text-5xl md:text-6xl">
-                Safety Risk
-                <span className="block text-[#8D9D4F]">Map</span>
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight text-[#2C2A1E] sm:text-3xl">
+                Safety Risk <span className="text-[#8D9D4F]">Map</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-7 text-[#716D5C] md:text-lg">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#716D5C]">
                 Explore locations, stay aware of your surroundings and make
                 informed decisions while travelling.
               </p>
 
-              <div className="mt-7 inline-flex items-center gap-3 rounded-2xl border border-[#D9CFB0] bg-white/70 px-5 py-3">
-                <ShieldCheck className="text-[#8D9D4F]" size={21} />
+              <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#D9CFB0] bg-white/70 px-3.5 py-2">
+                <ShieldCheck className="text-[#8D9D4F]" size={16} />
 
-                <span className="text-sm font-semibold text-[#55513F]">
+                <span className="text-xs font-semibold text-[#55513F]">
                   Your awareness is your first line of safety.
                 </span>
               </div>
 
             </div>
 
-            <div className="relative flex h-64 w-64 shrink-0 items-center justify-center rounded-full border border-[#C8D0A9] bg-[#DCE2C8] shadow-inner md:h-80 md:w-80">
+            <div className="relative hidden md:flex h-32 w-32 shrink-0 items-center justify-center rounded-full border border-[#C8D0A9] bg-[#DCE2C8] shadow-inner">
 
-              <div className="absolute h-52 w-52 rounded-full border border-[#B8C398] md:h-64 md:w-64" />
-
-              <div className="absolute h-40 w-40 rounded-full border border-[#B8C398] md:h-48 md:w-48" />
-
-              <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-[#8D9D4F] text-white shadow-xl md:h-32 md:w-32">
-                <Map size={65} strokeWidth={1.5} />
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#8D9D4F] text-white shadow-lg">
+                <Map size={34} strokeWidth={1.6} />
               </div>
 
-              <div className="absolute right-8 top-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#8D9D4F] shadow-lg">
-                <Heart size={23} />
+              <div className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#8D9D4F] shadow">
+                <Heart size={15} />
               </div>
 
-              <div className="absolute bottom-10 left-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#8D9D4F] shadow-lg">
-                <MapPin size={23} />
+              <div className="absolute bottom-2 left-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#8D9D4F] shadow">
+                <MapPin size={15} />
               </div>
 
             </div>
@@ -130,7 +125,7 @@ function RiskMap() {
         </section>
 
         {/* MAIN CONTENT */}
-        <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 md:py-14">
+        <div className="mx-auto max-w-7xl space-y-5 py-5">
 
           {/* SEARCH CARD */}
           <section className="rounded-3xl border border-[#D9CFB0] bg-white p-6 shadow-sm md:p-8">

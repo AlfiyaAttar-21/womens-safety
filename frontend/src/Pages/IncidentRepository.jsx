@@ -106,43 +106,41 @@ function IncidentReporting() {
 
   return (
     <AppShell active="reports" wide>
-      <div className="min-h-screen bg-[#FAF8F2] text-[#2C2A1E]">
+      <div className="bg-[#FAF8F2] text-[#2C2A1E]">
 
         {/* HERO */}
-        <section className="bg-[#E7E3D2]">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-6 py-14 md:flex-row md:py-20">
+        <section className="rounded-2xl bg-[#E7E3D2]">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-6 md:flex-row md:py-7">
 
             <div className="max-w-2xl">
 
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#6B7A3A]">
-                <ShieldCheck size={15} />
+              <div className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-[#6B7A3A]">
+                <ShieldCheck size={14} />
                 YOUR VOICE MATTERS
               </div>
 
-              <h1 className="text-4xl font-bold leading-tight text-[#2C2A1E] md:text-5xl">
-                Incident
-                <br />
-                <span className="text-[#8D9D4F]">Reporting</span>
+              <h1 className="text-2xl font-bold leading-tight text-[#2C2A1E] md:text-3xl">
+                Incident <span className="text-[#8D9D4F]">Reporting</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-7 text-[#68654F]">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#68654F]">
                 Report an incident and keep a record of important details.
                 Your safety and well-being matter to us.
               </p>
 
-              <div className="mt-6 flex items-center gap-3 text-sm font-medium text-[#6B7A3A]">
-                <Heart size={20} />
+              <div className="mt-3 flex items-center gap-2 text-xs font-medium text-[#6B7A3A]">
+                <Heart size={16} />
                 You are not alone. Your safety matters.
               </div>
 
             </div>
 
-            <div className="flex h-52 w-52 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-xl md:h-64 md:w-64">
+            <div className="hidden md:flex h-28 w-28 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-lg">
               <div className="relative">
-                <FileText size={85} strokeWidth={1.3} />
+                <FileText size={48} strokeWidth={1.4} />
 
-                <div className="absolute -bottom-3 -right-5 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#8D9D4F]">
-                  <ShieldCheck size={25} />
+                <div className="absolute -bottom-2 -right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#8D9D4F]">
+                  <ShieldCheck size={16} />
                 </div>
               </div>
             </div>
@@ -151,7 +149,7 @@ function IncidentReporting() {
         </section>
 
         {/* MAIN CONTENT */}
-        <div className="mx-auto max-w-6xl px-5 py-10">
+        <div className="mx-auto max-w-6xl py-5">
 
           {/* ERROR */}
           {error && (
