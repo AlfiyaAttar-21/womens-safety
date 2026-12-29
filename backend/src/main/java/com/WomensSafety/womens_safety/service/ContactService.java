@@ -215,7 +215,34 @@ public class ContactService {
 
         contactRepository.save(contact);
 
-        sendConsentSms(user, contact);
+        String deliveryError = sendConsentNotifications(user, contact);
+        if (deliveryError != null) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, deliveryError);
+        }
+    }
+
+    // Get consent request details for the public consent page
+    @Transactional(readOnly = true)
+    public java.util.Map<String, String> getConsentDetails(String token) {
+
+        Contact contact = findByToken(token);
+
+        if (contact.getConsentStatus() == ConsentStatus.PENDING
+                && contact.getConsentRequestedAt() != null
+                && contact.getConsentRequestedAt()
+                .plusDays(CONSENT_VALID_DAYS)
+                .isBefore(LocalDateTime.now())) {
+
+            throw new ApiException(
+                    HttpStatus.GONE,
+                    "This link has expired. Ask to receive a new one");
+        }
+
+        return java.util.Map.of(
+                "requesterName", contact.getUser().getName(),
+                "contactName", contact.getName(),
+                "consentStatus", contact.getConsentStatus().name()
+        );
     }
 
     // Accept consent request
@@ -288,7 +315,7 @@ public class ContactService {
     // Generate secure consent token
     private void newConsentRequest(Contact contact) {
 
-        byte[] bytes = new byte[32];
+        byte[] bytes = new byte[16];
 
         random.nextBytes(bytes);
 
@@ -300,16 +327,23 @@ public class ContactService {
         contact.setConsentRequestedAt(LocalDateTime.now());
     }
 
-    // Send consent SMS and email
+    // Send consent SMS and email; returns an error summary if every channel failed
     private void sendConsentSms(User user, Contact contact) {
+        sendConsentNotifications(user, contact);
+    }
+
+    private String sendConsentNotifications(User user, Contact contact) {
 
         String link = frontendUrl + "/consent/" + contact.getConsentToken();
 
         String message = user.getName()
                 + " added you as a trusted contact on Women's Safety Companion. "
                 + "You will get alerts only if you accept. "
-                + "Accept or decline here: "
+                + "Accept or decline here:\n"
                 + link;
+
+        boolean emailSent = false;
+        String emailError = null;
 
         // Send consent email if an email address is available
         if (contact.getEmail() != null && !contact.getEmail().isBlank()) {
@@ -325,28 +359,43 @@ public class ContactService {
                                 + "you can ignore this message."
                 );
 
+                emailSent = true;
                 System.out.println(
                         "Consent email sent to " + contact.getEmail());
 
             } catch (Exception e) {
 
+                emailError = e.getMessage();
                 System.err.println(
-                        "Consent email failed: " + e.getMessage());
+                        "Consent email failed: " + emailError);
             }
         }
+
+        boolean smsSent = false;
+        String smsError = null;
 
         // Send consent SMS using TextBee
         try {
 
             textBeeService.sendSms(contact.getPhone(), message);
 
+            smsSent = true;
             System.out.println(
                     "Consent SMS request sent to " + contact.getPhone());
 
         } catch (Exception e) {
 
+            smsError = e.getMessage();
             System.err.println(
-                    "Consent SMS failed: " + e.getMessage());
+                    "Consent SMS failed: " + smsError);
         }
+
+        if (!smsSent && !emailSent) {
+            return "Unable to deliver consent message"
+                    + (smsError != null ? " (SMS: " + smsError + ")" : "")
+                    + (emailError != null ? " (Email: " + emailError + ")" : "");
+        }
+
+        return null;
     }
 }

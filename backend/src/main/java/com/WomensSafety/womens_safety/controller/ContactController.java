@@ -91,6 +91,12 @@ public class ContactController {
         return Map.of("message", "Consent message sent again");
     }
 
+    // Get consent request info for public consent page
+    @GetMapping("/consent/{token}")
+    public Map<String, String> consentDetails(@PathVariable String token) {
+        return contactService.getConsentDetails(token);
+    }
+
     // Trusted contact accepts consent
     @PostMapping("/consent/{token}/accept")
     public Map<String, String> accept(@PathVariable String token) {

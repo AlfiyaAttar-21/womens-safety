@@ -11,7 +11,8 @@ import {
   UserRound,
   CheckCircle,
   Mail,
-  RefreshCw
+  RefreshCw,
+  Copy
 } from 'lucide-react'
 
 import api from '../services/api'
@@ -162,6 +163,17 @@ function TrustedContacts() {
         error.response?.data?.message ||
         'Unable to resend consent'
       )
+    }
+  }
+
+  async function copyConsentLink(contact) {
+    if (!contact.consentToken) return
+    const link = `${window.location.origin}/consent/${contact.consentToken}`
+    try {
+      await navigator.clipboard.writeText(link)
+      alert('Consent link copied:\n' + link)
+    } catch {
+      window.prompt('Copy consent link:', link)
     }
   }
 
@@ -474,14 +486,27 @@ function TrustedContacts() {
                     </div>
 
                     {contact.consentStatus === 'PENDING' && (
-                      <button
-                        type="button"
-                        onClick={() => resendConsent(contact)}
-                        className="w-full mt-3 flex justify-center items-center gap-2 bg-[#6b7a3a] hover:bg-[#52612b] text-white font-semibold py-2.5 rounded-xl transition text-sm"
-                      >
-                        <RefreshCw size={16} />
-                        Resend Consent
-                      </button>
+                      <div className="mt-3 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() => resendConsent(contact)}
+                          className="w-full flex justify-center items-center gap-2 bg-[#6b7a3a] hover:bg-[#52612b] text-white font-semibold py-2.5 rounded-xl transition text-sm"
+                        >
+                          <RefreshCw size={16} />
+                          Resend Consent
+                        </button>
+
+                        {contact.consentToken && (
+                          <button
+                            type="button"
+                            onClick={() => copyConsentLink(contact)}
+                            className="w-full flex justify-center items-center gap-2 bg-[#f0ead6] hover:bg-[#e7dbbf] text-[#6b7a3a] font-semibold py-2 rounded-xl transition text-xs"
+                          >
+                            <Copy size={14} />
+                            Copy Consent Link
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}

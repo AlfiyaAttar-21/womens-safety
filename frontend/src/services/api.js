@@ -1,8 +1,14 @@
 
 import axios from "axios";
 
+const defaultBaseUrl =
+  typeof window !== "undefined" &&
+  window.location.hostname === "womens-safety-1-zlzi.onrender.com"
+    ? "https://womens-safety-zczy.onrender.com/api"
+    : "/api";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: import.meta.env.VITE_API_URL || defaultBaseUrl,
 });
 
 const TOKEN_KEY = "safeherAccessToken";
