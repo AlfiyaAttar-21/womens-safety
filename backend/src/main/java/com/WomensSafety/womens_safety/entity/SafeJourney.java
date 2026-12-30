@@ -1,4 +1,3 @@
-
 package com.WomensSafety.womens_safety.entity;
 
 import jakarta.persistence.*;
@@ -41,6 +40,7 @@ public class SafeJourney {
 
     @PrePersist
     protected void onCreate() {
+
         if (startTime == null) {
             startTime = LocalDateTime.now();
         }

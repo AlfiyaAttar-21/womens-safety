@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useState, useEffect } from 'react'
 import {
   ShieldCheck,
   AlertCircle,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 
 import AppShell from '../components/AppShell'
+import api from '../services/api'
 
 function IncidentReporting() {
   const [title, setTitle] = useState('')
@@ -25,6 +27,9 @@ function IncidentReporting() {
   const [reports, setReports] = useState([])
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState(null)
 
   const today = new Date()
 
@@ -34,8 +39,35 @@ function IncidentReporting() {
     String(today.getDate()).padStart(2, '0')
   ].join('-')
 
-  function handleSubmit(e) {
+  // Fetch reports from database when page opens
+  useEffect(() => {
+    fetchReports()
+  }, [])
+
+  async function fetchReports() {
+    try {
+      setLoading(true)
+      setError('')
+
+      const response = await api.get('/reports/my')
+
+      setReports(Array.isArray(response.data) ? response.data : [])
+    } catch (err) {
+      console.error('Fetch reports error:', err)
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to load your reports. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Save new report in database
+  async function handleSubmit(e) {
     e.preventDefault()
+
     setError('')
     setMessage('')
 
@@ -56,41 +88,78 @@ function IncidentReporting() {
     }
 
     const newReport = {
-      id: Date.now(),
       title: title.trim(),
-      category,
+      category: category,
       description: description.trim(),
-      date,
+      incidentDate: date,
       location: location.trim()
     }
 
-    setReports((previousReports) => [newReport, ...previousReports])
+    try {
+      setSubmitting(true)
 
-    setTitle('')
-    setCategory('')
-    setDescription('')
-    setDate('')
-    setLocation('')
+      const response = await api.post('/reports', newReport)
 
-    setMessage('Your incident report has been added successfully.')
+      setReports((previousReports) => [
+        response.data,
+        ...previousReports
+      ])
+
+      setTitle('')
+      setCategory('')
+      setDescription('')
+      setDate('')
+      setLocation('')
+
+      setMessage('Your incident report has been added successfully.')
+    } catch (err) {
+      console.error('Submit report error:', err)
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to submit your report. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  function handleDelete(id) {
+  // Delete report from database
+  async function handleDelete(id) {
     const confirmDelete = window.confirm(
       'Are you sure you want to delete this report?'
     )
 
     if (!confirmDelete) return
 
-    setReports((previousReports) =>
-      previousReports.filter((report) => report.id !== id)
-    )
-
-    setMessage('Incident report deleted successfully.')
     setError('')
+    setMessage('')
+
+    try {
+      setDeletingId(id)
+
+      await api.delete(`/reports/${id}`)
+
+      setReports((previousReports) =>
+        previousReports.filter((report) => report.id !== id)
+      )
+
+      setMessage('Incident report deleted successfully.')
+    } catch (err) {
+      console.error('Delete report error:', err)
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to delete this report. Please try again.'
+      )
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   function formatDate(value) {
+    if (!value) return 'Date not available'
+
     return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',
@@ -332,10 +401,11 @@ function IncidentReporting() {
               {/* SUBMIT */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#8D9D4F] px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#6B7A3A] md:w-auto"
+                disabled={submitting}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#8D9D4F] px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-[#6B7A3A] disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
               >
                 <FileText size={19} />
-                Submit Report
+                {submitting ? 'Submitting...' : 'Submit Report'}
               </button>
 
             </form>
@@ -368,9 +438,18 @@ function IncidentReporting() {
 
             </div>
 
-            {/* EMPTY STATE */}
-            {reports.length === 0 ? (
+            {/* LOADING */}
+            {loading ? (
 
+              <div className="rounded-3xl border border-[#D9CFB0] bg-white px-6 py-14 text-center">
+                <p className="text-sm font-medium text-[#6B7A3A]">
+                  Loading your reports...
+                </p>
+              </div>
+
+            ) : reports.length === 0 ? (
+
+              /* EMPTY STATE */
               <div className="rounded-3xl border border-dashed border-[#CFC5A6] bg-white px-6 py-14 text-center">
 
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#F0EAD6] text-[#8D9D4F]">
@@ -408,9 +487,10 @@ function IncidentReporting() {
                       <button
                         type="button"
                         onClick={() => handleDelete(report.id)}
+                        disabled={deletingId === report.id}
                         aria-label="Delete report"
                         title="Delete report"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-500 transition hover:bg-red-100"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-500 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Trash2 size={17} />
                       </button>
@@ -429,7 +509,7 @@ function IncidentReporting() {
 
                       <div className="flex items-center gap-2">
                         <CalendarDays size={17} className="text-[#8D9D4F]" />
-                        {formatDate(report.date)}
+                        {formatDate(report.incidentDate)}
                       </div>
 
                       <div className="flex items-center gap-2">

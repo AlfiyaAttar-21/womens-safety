@@ -1,8 +1,8 @@
-
 package com.WomensSafety.womens_safety.repository;
 
 import com.WomensSafety.womens_safety.entity.SafeJourney;
 import com.WomensSafety.womens_safety.entity.JourneyStatus;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -22,4 +22,10 @@ public interface JourneyRepository
     );
 
     Optional<SafeJourney> findByIdAndUserId(Long id, Long userId);
+
+    // Get latest active journey of a user
+    Optional<SafeJourney> findFirstByUser_IdAndStatusOrderByStartTimeDesc(
+            Long userId,
+            JourneyStatus status
+    );
 }

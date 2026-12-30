@@ -1,3 +1,4 @@
+
 package com.WomensSafety.womens_safety.service;
 
 import com.WomensSafety.womens_safety.dto.*;
@@ -153,7 +154,7 @@ public class AuthService {
         return generateAuthResponse(user);
     }
 
-    // Login
+    // Login - OTP verification not required
     public AuthResponse login(LoginRequest req) {
 
         User user = userRepository.findByPhoneNumber(req.getPhoneNumber())
@@ -169,13 +170,6 @@ public class AuthService {
             throw new ApiException(
                     HttpStatus.UNAUTHORIZED,
                     "Invalid phone number or password"
-            );
-        }
-
-        if (!user.isPhoneVerified()) {
-            throw new ApiException(
-                    HttpStatus.FORBIDDEN,
-                    "Verify your account with the OTP first"
             );
         }
 

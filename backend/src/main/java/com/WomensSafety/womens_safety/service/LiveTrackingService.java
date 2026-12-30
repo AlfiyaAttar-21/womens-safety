@@ -11,12 +11,14 @@ import com.WomensSafety.womens_safety.repository.ContactRepository;
 import com.WomensSafety.womens_safety.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -137,7 +139,8 @@ public class LiveTrackingService {
                 .orElseThrow(() ->
                         new RuntimeException("Tracking not active"));
 
-        if (!tracking.getExpiresAt().isAfter(LocalDateTime.now())) {
+        if (tracking.getExpiresAt() == null
+                || !tracking.getExpiresAt().isAfter(LocalDateTime.now())) {
 
             tracking.setActive(false);
             repository.save(tracking);
@@ -145,9 +148,10 @@ public class LiveTrackingService {
             throw new RuntimeException("Tracking session expired");
         }
 
-        if (!passwordEncoder.matches(
-                request.getTrackingToken(),
-                tracking.getTokenHash())) {
+        if (request.getTrackingToken() == null
+                || !passwordEncoder.matches(
+                        request.getTrackingToken(),
+                        tracking.getTokenHash())) {
 
             throw new RuntimeException("Invalid tracking token");
         }
@@ -175,25 +179,37 @@ public class LiveTrackingService {
 
     public Map<String, Object> getPublicLocation(String token) {
 
+        if (token == null || token.trim().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Tracking token is required");
+        }
+
         LiveTracking tracking = repository.findAll().stream()
-                .filter(t -> t.isActive()
-                        && t.getExpiresAt().isAfter(LocalDateTime.now())
-                        && passwordEncoder.matches(
-                                token, t.getTokenHash()))
+                .filter(t -> t.isActive())
+                .filter(t -> t.getExpiresAt() != null)
+                .filter(t -> t.getExpiresAt().isAfter(LocalDateTime.now()))
+                .filter(t -> passwordEncoder.matches(
+                        token, t.getTokenHash()))
                 .findFirst()
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
                                 "Invalid or expired tracking link"));
 
-        return Map.of(
+        Map<String, Object> response = new HashMap<>();
+
+        response.put(
                 "latitude",
                 tracking.getLatitude() == null
-                        ? 0.0 : tracking.getLatitude(),
+                        ? 0.0 : tracking.getLatitude());
 
+        response.put(
                 "longitude",
                 tracking.getLongitude() == null
-                        ? 0.0 : tracking.getLongitude()
-        );
+                        ? 0.0 : tracking.getLongitude());
+
+        return response;
     }
 
     @Transactional

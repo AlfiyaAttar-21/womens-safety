@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react'
+
+import { useState, useRef, useEffect } from 'react'
 import api from '../services/api'
 import AppShell from '../components/AppShell'
 
@@ -51,6 +52,71 @@ function SafeJourney() {
     String(today.getDate()).padStart(2, '0')
   ].join('-')
 
+  // Load active journey from database after page refresh
+  useEffect(() => {
+    async function fetchActiveJourney() {
+      if (!userId) {
+        return
+      }
+
+      try {
+        setLoading(true)
+
+        const response = await api.get(
+          '/journeys/active/' + userId
+        )
+
+        if (response.status === 204 || !response.data) {
+          setJourneyStarted(false)
+          setJourneyDetails(null)
+          return
+        }
+
+        const journey = response.data
+
+        let restoredDate = ''
+        let restoredTime = ''
+
+        if (journey.expectedArrivalTime) {
+          const dateTime = journey.expectedArrivalTime.split('T')
+
+          restoredDate = dateTime[0] || ''
+          restoredTime = dateTime[1]
+            ? dateTime[1].substring(0, 5)
+            : ''
+        }
+
+        setJourneyDetails({
+          id: journey.id,
+          startingPoint: '',
+          destination: journey.destination || '',
+          arrivalDate: restoredDate,
+          arrivalTime: restoredTime,
+          status: journey.status || 'ACTIVE'
+        })
+
+        setDestination(journey.destination || '')
+        setArrivalDate(restoredDate)
+        setArrivalTime(restoredTime)
+
+        setJourneyStarted(true)
+
+      } catch (err) {
+        console.error('FETCH ACTIVE JOURNEY ERROR:', err)
+
+        setError(
+          err.response?.data?.message ||
+          'Unable to load your active journey.'
+        )
+
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchActiveJourney()
+  }, [userId])
+
   async function handleStartJourney(e) {
     e.preventDefault()
 
@@ -86,7 +152,8 @@ function SafeJourney() {
         '/journeys/start/' + userId,
         {
           destination: destination.trim(),
-          expectedArrivalTime: arrivalDate + 'T' + arrivalTime + ':00'
+          expectedArrivalTime:
+            arrivalDate + 'T' + arrivalTime + ':00'
         }
       )
 
@@ -119,6 +186,7 @@ function SafeJourney() {
         err.message ||
         'Unable to start journey.'
       )
+
     } finally {
       setLoading(false)
     }
@@ -140,7 +208,11 @@ function SafeJourney() {
 
     } catch (err) {
       console.error('CHECK-IN ERROR:', err)
-      setError(err.response?.data?.message || 'Unable to check in.')
+
+      setError(
+        err.response?.data?.message || 'Unable to check in.'
+      )
+
     } finally {
       setLoading(false)
     }
@@ -194,6 +266,7 @@ function SafeJourney() {
               latitude,
               longitude
             })
+
           } catch (err) {
             console.error('LOCATION UPDATE ERROR:', err)
 
@@ -203,10 +276,12 @@ function SafeJourney() {
             )
           }
         },
+
         (gpsError) => {
           console.error('GPS ERROR:', gpsError)
           setError('GPS error: ' + gpsError.message)
         },
+
         {
           enableHighAccuracy: true,
           maximumAge: 5000,
@@ -227,6 +302,7 @@ function SafeJourney() {
         err.message ||
         'Unable to start live tracking.'
       )
+
     } finally {
       setLoading(false)
     }
@@ -249,7 +325,12 @@ function SafeJourney() {
 
     } catch (err) {
       console.error('STOP TRACKING ERROR:', err)
-      setError(err.response?.data?.message || 'Unable to stop tracking.')
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to stop tracking.'
+      )
+
     } finally {
       setLoading(false)
     }
@@ -291,7 +372,12 @@ function SafeJourney() {
 
     } catch (err) {
       console.error('COMPLETE JOURNEY ERROR:', err)
-      setError(err.response?.data?.message || 'Unable to complete journey.')
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to complete journey.'
+      )
+
     } finally {
       setLoading(false)
     }
@@ -333,7 +419,12 @@ function SafeJourney() {
 
     } catch (err) {
       console.error('CANCEL JOURNEY ERROR:', err)
-      setError(err.response?.data?.message || 'Unable to cancel journey.')
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to cancel journey.'
+      )
+
     } finally {
       setLoading(false)
     }
@@ -342,15 +433,20 @@ function SafeJourney() {
   async function handleCopyTrackingLink() {
     try {
       await navigator.clipboard.writeText(trackingUrl)
+
       setMessage('Tracking link copied successfully!')
       setError('')
+
     } catch (err) {
       console.error(err)
+
       setError('Unable to copy link. Please copy it manually.')
     }
   }
 
   function formatDate(date) {
+    if (!date) return ''
+
     return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',
@@ -359,6 +455,8 @@ function SafeJourney() {
   }
 
   function formatTime(time) {
+    if (!time) return ''
+
     const [hours, minutes] = time.split(':')
     const date = new Date()
 
@@ -383,6 +481,7 @@ function SafeJourney() {
       {/* PAGE HEADING */}
       <div className="mb-4">
         <div className="flex items-center gap-3">
+
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E7EED5] text-[#6B7A3A]">
             <Route size={20} />
           </div>
@@ -391,15 +490,18 @@ function SafeJourney() {
             <h1 className="text-2xl font-bold text-[#2C2A1E]">
               Safe Journey
             </h1>
+
             <p className="text-xs text-[#77745F]">
               Plan your trip and stay connected.
             </p>
           </div>
+
         </div>
       </div>
 
       {/* HERO */}
       <section className="relative mb-5 overflow-hidden rounded-2xl bg-[#E7E3D2]">
+
         <div className="flex flex-col items-center justify-between gap-5 px-5 py-5 md:flex-row md:px-7 md:py-6">
 
           <div className="max-w-2xl">
@@ -425,7 +527,7 @@ function SafeJourney() {
 
           </div>
 
-          <div className="hidden md:flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-lg">
+          <div className="hidden h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[#8D9D4F] text-white shadow-lg md:flex">
             <Navigation size={52} strokeWidth={1.4} />
           </div>
 
@@ -448,12 +550,20 @@ function SafeJourney() {
         </div>
       )}
 
+      {/* LOADING */}
+      {loading && !journeyStarted && (
+        <div className="mb-5 rounded-xl bg-[#F0EAD6] p-4 text-sm text-[#6B7A3A]">
+          Loading your journey details...
+        </div>
+      )}
+
       {/* JOURNEY FORM */}
       {!journeyStarted ? (
 
         <section className="rounded-3xl border border-[#D9CFB0] bg-white p-6 shadow-sm md:p-9">
 
           <div className="mb-8 flex items-center gap-4">
+
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0EAD6] text-[#6B7A3A]">
               <Route size={27} />
             </div>
@@ -462,14 +572,17 @@ function SafeJourney() {
               <h2 className="text-2xl font-bold text-[#2C2A1E]">
                 Plan Your Journey
               </h2>
+
               <p className="mt-1 text-sm text-[#85816B]">
                 Fill in your travel details before you start.
               </p>
             </div>
+
           </div>
 
           <div className="mb-7 flex gap-3 rounded-xl bg-[#F0EAD6] p-4 text-sm text-[#6B7A3A]">
             <AlertCircle size={20} className="shrink-0" />
+
             <p>
               Enter your correct starting point, destination and expected
               arrival details.
@@ -587,6 +700,7 @@ function SafeJourney() {
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
 
             <div className="flex items-center gap-4">
+
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E7EED5] text-[#6B7A3A]">
                 <CheckCircle2 size={32} />
               </div>
@@ -595,10 +709,12 @@ function SafeJourney() {
                 <h2 className="text-2xl font-bold text-[#2C2A1E]">
                   Your Journey Has Started!
                 </h2>
+
                 <p className="mt-1 text-sm text-[#85816B]">
-                  Journey ID: {journeyDetails.id}
+                  Journey ID: {journeyDetails?.id}
                 </p>
               </div>
+
             </div>
 
             <span className="flex items-center gap-2 rounded-full bg-[#E7EED5] px-4 py-2 text-sm font-bold text-[#55723B]">
@@ -613,6 +729,7 @@ function SafeJourney() {
 
             <div className="mb-5 flex items-center gap-3 text-[#8D9D4F]">
               <Route size={22} />
+
               <h3 className="font-bold text-[#2C2A1E]">
                 Your Travel Route
               </h3>
@@ -627,8 +744,9 @@ function SafeJourney() {
                   <span className="text-xs font-bold uppercase tracking-wide text-[#85816B]">
                     Starting Point
                   </span>
+
                   <p className="mt-1 font-semibold text-[#2C2A1E]">
-                    {journeyDetails.startingPoint}
+                    {journeyDetails.startingPoint || 'Not saved'}
                   </p>
                 </div>
               </div>
@@ -640,6 +758,7 @@ function SafeJourney() {
                   <span className="text-xs font-bold uppercase tracking-wide text-[#85816B]">
                     Destination
                   </span>
+
                   <p className="mt-1 font-semibold text-[#2C2A1E]">
                     {journeyDetails.destination}
                   </p>
@@ -653,6 +772,7 @@ function SafeJourney() {
                   <span className="text-xs font-bold uppercase tracking-wide text-[#85816B]">
                     Expected Arrival Date
                   </span>
+
                   <p className="mt-1 font-semibold text-[#2C2A1E]">
                     {formatDate(journeyDetails.arrivalDate)}
                   </p>
@@ -666,6 +786,7 @@ function SafeJourney() {
                   <span className="text-xs font-bold uppercase tracking-wide text-[#85816B]">
                     Expected Arrival Time
                   </span>
+
                   <p className="mt-1 font-semibold text-[#2C2A1E]">
                     {formatTime(journeyDetails.arrivalTime)}
                   </p>
@@ -679,6 +800,7 @@ function SafeJourney() {
           <div className="mb-7 rounded-2xl border border-[#D9CFB0] p-6">
 
             <div className="mb-4 flex items-center gap-3">
+
               <div className="rounded-xl bg-[#F0EAD6] p-3 text-[#6B7A3A]">
                 <CheckCircle size={23} />
               </div>
@@ -687,10 +809,12 @@ function SafeJourney() {
                 <h3 className="font-bold text-[#2C2A1E]">
                   Journey Check-in
                 </h3>
+
                 <p className="text-sm text-[#85816B]">
                   Confirm that you are safe during your journey.
                 </p>
               </div>
+
             </div>
 
             <button
@@ -709,6 +833,7 @@ function SafeJourney() {
           <div className="mb-7 rounded-2xl border border-[#D9CFB0] p-6">
 
             <div className="mb-5 flex items-center gap-3">
+
               <div className="rounded-xl bg-[#F0EAD6] p-3 text-[#6B7A3A]">
                 <Radio size={23} />
               </div>
@@ -717,10 +842,12 @@ function SafeJourney() {
                 <h3 className="font-bold text-[#2C2A1E]">
                   Live Location Tracking
                 </h3>
+
                 <p className="text-sm text-[#85816B]">
                   Share your live location during your journey.
                 </p>
               </div>
+
             </div>
 
             {!trackingActive ? (
@@ -741,13 +868,15 @@ function SafeJourney() {
 
                 <div className="flex items-center gap-2 rounded-xl bg-green-50 p-4 text-green-700">
                   <span className="h-3 w-3 animate-pulse rounded-full bg-green-600"></span>
-                  <span className="font-semibold text-sm">
+
+                  <span className="text-sm font-semibold">
                     Live tracking is active
                   </span>
                 </div>
 
                 {lastLocation && (
                   <div className="rounded-xl bg-[#F7F5EC] p-4">
+
                     <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[#6B7A3A]">
                       <LocateFixed size={18} />
                       Latest GPS Location
@@ -760,16 +889,19 @@ function SafeJourney() {
                     <p className="text-sm text-[#2C2A1E]">
                       Longitude: {lastLocation.longitude}
                     </p>
+
                   </div>
                 )}
 
                 {trackingUrl && (
                   <div className="space-y-2">
+
                     <label className="text-sm font-semibold text-[#494735]">
                       Tracking Link
                     </label>
 
                     <div className="flex flex-col gap-2 sm:flex-row">
+
                       <input
                         type="text"
                         value={trackingUrl}
@@ -785,6 +917,7 @@ function SafeJourney() {
                         <Copy size={17} />
                         Copy Link
                       </button>
+
                     </div>
                   </div>
                 )}

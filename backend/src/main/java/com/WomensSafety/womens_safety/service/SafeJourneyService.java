@@ -1,4 +1,3 @@
-
 package com.WomensSafety.womens_safety.service;
 
 import com.WomensSafety.womens_safety.entity.JourneyStatus;
@@ -11,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class SafeJourneyService {
@@ -37,13 +37,17 @@ public class SafeJourneyService {
             LocalDateTime expectedArrivalTime) {
 
         if (destination == null || destination.isBlank()) {
-            throw new IllegalArgumentException("Destination is required");
+            throw new IllegalArgumentException(
+                    "Destination is required"
+            );
         }
 
         if (expectedArrivalTime == null ||
                 !expectedArrivalTime.isAfter(LocalDateTime.now())) {
+
             throw new IllegalArgumentException(
-                    "Expected arrival time must be in the future");
+                    "Expected arrival time must be in the future"
+            );
         }
 
         User user = userRepository.findById(userId)
@@ -60,6 +64,17 @@ public class SafeJourneyService {
         return journeyRepository.save(journey);
     }
 
+    // Get active journey after page refresh
+    @Transactional(readOnly = true)
+    public Optional<SafeJourney> getActiveJourney(Long userId) {
+
+        return journeyRepository
+                .findFirstByUser_IdAndStatusOrderByStartTimeDesc(
+                        userId,
+                        JourneyStatus.ACTIVE
+                );
+    }
+
     // Check in during the journey
     @Transactional
     public SafeJourney checkIn(Long journeyId, Long userId) {
@@ -70,7 +85,9 @@ public class SafeJourneyService {
                         new RuntimeException("Journey not found"));
 
         if (journey.getStatus() != JourneyStatus.ACTIVE) {
-            throw new IllegalStateException("Journey is not active");
+            throw new IllegalStateException(
+                    "Journey is not active"
+            );
         }
 
         journey.setLastCheckInTime(LocalDateTime.now());
@@ -88,7 +105,9 @@ public class SafeJourneyService {
                         new RuntimeException("Journey not found"));
 
         if (journey.getStatus() != JourneyStatus.ACTIVE) {
-            throw new IllegalStateException("Journey is not active");
+            throw new IllegalStateException(
+                    "Journey is not active"
+            );
         }
 
         journey.setStatus(JourneyStatus.COMPLETED);
@@ -107,7 +126,9 @@ public class SafeJourneyService {
                         new RuntimeException("Journey not found"));
 
         if (journey.getStatus() != JourneyStatus.ACTIVE) {
-            throw new IllegalStateException("Journey is not active");
+            throw new IllegalStateException(
+                    "Journey is not active"
+            );
         }
 
         journey.setStatus(JourneyStatus.CANCELLED);
@@ -115,7 +136,7 @@ public class SafeJourneyService {
         return journeyRepository.save(journey);
     }
 
-    // Trigger SOS if the expected arrival time is missed
+    // Trigger SOS if expected arrival time is missed
     @Transactional
     public void triggerMissedJourneySos(Long journeyId) {
 
